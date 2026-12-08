@@ -11,7 +11,9 @@ from pathlib import Path
 
 import pytest
 
+import cap_test as ct
 import common
+import parser_audit as pa
 import prompt_lib
 import run_generation as rg
 import score_answers as sa
@@ -128,6 +130,27 @@ def test_parse_missing_marker():
     assert r["parse_status"] == "missing" and not r["correct"]
 
 
+def test_lowercase_final_answer_text_is_not_a_marker():
+    """Observed pilot format violation: the model wrote 'Final answer: A'
+    instead of the required uppercase line-anchored marker. This must remain
+    missing rather than being helpfully reinterpreted."""
+    raw = ("REASONING:\nMotivation bias, a need to align <br />\n"
+           "Final answer: A")
+    status, values = sa.extract_final_answer(raw)
+    assert status == "missing" and values == []
+    r = sa.score_response("logiqa_v2", raw, "A", "rhyme_scheme")
+    assert r["parse_status"] == "missing" and not r["correct"]
+
+
+def test_parse_ignores_option_letters_in_reasoning():
+    raw = ("REASONING:\nOption A is tempting, but option C follows because "
+           "the premise rules it out.\nFINAL_ANSWER: C")
+    status, values = sa.extract_final_answer(raw)
+    assert status == "ok" and values == ["C"]
+    r = sa.score_response("logiqa_v2", raw, "C", "prose_reasoning")
+    assert r["correct"] and r["normalized_prediction"] == "C"
+
+
 def test_parse_ambiguous_conflicting_markers():
     raw = "FINAL_ANSWER: 42\nmore text\nFINAL_ANSWER: 72"
     status, values = sa.extract_final_answer(raw)
@@ -175,6 +198,17 @@ def test_logiqa_label_parsing():
     assert r["parse_status"] == "malformed"
 
 
+def test_parser_audit_distinguishes_truncation_format_violation_and_error():
+    truncated = {"hit_output_limit": True, "finish_reason": "length"}
+    assert pa.classify(truncated, {"parse_status": "missing"}) == \
+        "truncated_before_final_answer"
+    stopped = {"hit_output_limit": False, "finish_reason": "stop"}
+    assert pa.classify(stopped, {"parse_status": "missing"}) == \
+        "model_missing_required_final_answer_marker"
+    assert pa.classify(stopped, {"parse_status": "parsed",
+                                 "correct": False}) == "valid_incorrect"
+
+
 def test_answer_only_extra_text_flag():
     clean = sa.score_response("gsm8k", "FINAL_ANSWER: 72", "72",
                               "answer_only")
@@ -183,6 +217,57 @@ def test_answer_only_extra_text_flag():
         "gsm8k", "Let me think. 48+24 is 72.\nFINAL_ANSWER: 72", "72",
         "answer_only")
     assert chatty["extra_text"] is True and chatty["correct"]
+
+
+# --------------------------------------------------------------------------
+# Development cap-test manifests and summaries
+# --------------------------------------------------------------------------
+
+def test_cap_manifest_build_splits_conditions_and_preserves_order(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    scores = {"per_response": [
+        {"example_id": "g2", "condition": "alliteration",
+         "hit_output_limit": True},
+        {"example_id": "l1", "condition": "epistrophe",
+         "hit_output_limit": True},
+        {"example_id": "g1", "condition": "alliteration",
+         "hit_output_limit": False},
+    ]}
+    (run / "scores.json").write_text(json.dumps(scores))
+    source = tmp_path / "source.json"
+    source.write_text(json.dumps({"pools": {
+        "gsm8k": {"split": "train", "example_ids": ["g1", "g2"]},
+        "logiqa_v2": {"split": "validation", "example_ids": ["l1"]},
+    }}))
+    written = ct.build_manifests(run, source, tmp_path)
+    assert len(written) == 2
+    allit = json.loads((tmp_path / "dev_cap_alliteration.json").read_text())
+    epis = json.loads((tmp_path / "dev_cap_epistrophe.json").read_text())
+    assert allit["conditions"] == ["alliteration"]
+    assert allit["pools"]["gsm8k"]["example_ids"] == ["g2"]
+    assert "logiqa_v2" not in allit["pools"]
+    assert epis["pools"]["logiqa_v2"]["example_ids"] == ["l1"]
+
+
+def test_cap_summary_rows_use_recorded_cap_and_pair_across_runs(tmp_path):
+    compat = {"max_new_tokens": 1024, "model_repo": "m/repo",
+              "model_revision": "rev123"}
+    run_dir = tmp_path / "run"
+    old = {"example_id": "e", "dataset": "gsm8k",
+           "condition": "alliteration", "run_id": "old",
+           "final_answer_status": "missing", "finish_reason": "length",
+           "hit_output_limit": True, "generated_tokens": 1024,
+           "elapsed_seconds": 10.0}
+    row = ct.response_row(run_dir, old, compat)
+    assert row["requested_output_cap"] == 1024
+    new = dict(old, requested_max_new_tokens=2048,
+               final_answer_status="ok", finish_reason="stop",
+               hit_output_limit=False, generated_tokens=1300)
+    rows = [row, ct.response_row(run_dir, new, compat)]
+    comp = ct.compare_caps(rows)
+    assert len(comp) == 1 and comp[0]["caps"] == [1024, 2048]
+    assert comp[0]["truncated_by_cap"] == {"1024": True, "2048": False}
 
 
 # --------------------------------------------------------------------------

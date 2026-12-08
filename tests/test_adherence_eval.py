@@ -650,6 +650,54 @@ def test_audit_prepare_blinds_and_records_seed(tmp_path):
     assert sel == sel2
 
 
+def test_targeted_audit_selection_is_stratified_and_reproducible():
+    """The small diagnostic audit intentionally overrepresents outcomes;
+    verify the exact strata, cell spread, and seed reproducibility."""
+    entries = []
+
+    def add(condition, verdict, model, dataset, n):
+        entries.append({
+            "response_id": f"{model}-{dataset}-{condition}-{verdict}-{n}",
+            "condition": condition,
+            "eval": {"verdict": verdict},
+            "model_repo": model,
+            "dataset": dataset,
+        })
+
+    models = ["qwen", "llama", "gpt"]
+    # Two entries per model x dataset cell for both devices.
+    for model in models:
+        for dataset in ("gsm8k", "logiqa_v2"):
+            for i in range(2):
+                add("meter", "fail", model, dataset, i)
+                add("rhyme_scheme", "fail", model, dataset, i)
+    # Required pass/uncertain pools. Selection should still prefer cells.
+    add("meter", "pass", "gpt", "gsm8k", 0)
+    add("meter", "pass", "gpt", "logiqa_v2", 0)
+    for verdict in ("pass", "uncertain"):
+        for model in models:
+            for dataset in ("gsm8k", "logiqa_v2"):
+                add("rhyme_scheme", verdict, model, dataset, 0)
+
+    selected, shortfalls = ap.select_targeted_audit(entries, seed=123)
+    assert not shortfalls
+    assert len(selected) == 14
+    counts = {}
+    for e in selected:
+        counts[e["selection_category"]] = counts.get(
+            e["selection_category"], 0) + 1
+    assert counts == {
+        "meter_pass": 2, "meter_fail": 6,
+        "rhyme_pass": 2, "rhyme_fail": 2, "rhyme_uncertain": 2,
+    }
+    meter_fail_cells = {(e["model_repo"], e["dataset"]) for e in selected
+                        if e["selection_category"] == "meter_fail"}
+    assert len(meter_fail_cells) == 6
+    again, _ = ap.select_targeted_audit(entries, seed=123)
+    assert [e["response_id"] for e in again] == [
+        e["response_id"] for e in selected]
+
+
 def test_audit_import_and_decide(tmp_path):
     outputs = tmp_path / "outputs"
     run_dir = _synth_eval_run(outputs, tmp_path, _poetic_records())

@@ -175,6 +175,7 @@ def cmd_run(args) -> int:
                 "rule_sha256": ad.rule_sha256(rec["condition"]),
                 "rubric_sha256": ad.rubric_sha256(rec["condition"]),
                 "policy_sha256": psha,
+                "lexicon_fingerprint": lex_fp,
                 "response_sha256": common.sha256_text(
                     rp.record_raw_text(rec)),
                 "judge": None,
@@ -348,6 +349,7 @@ def cmd_judge_run(args) -> int:
             "rule_sha256": ad.rule_sha256(rec["condition"]),
             "rubric_sha256": ad.rubric_sha256(rec["condition"]),
             "policy_sha256": psha,
+            "lexicon_fingerprint": lex_fp,
             "response_sha256": common.sha256_text(
                 rp.record_raw_text(rec)),
         }

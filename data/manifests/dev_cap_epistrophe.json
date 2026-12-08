@@ -1,0 +1,23 @@
+{
+  "name": "dev_cap_epistrophe",
+  "stage": "development",
+  "purpose": "Development-only output-cap comparison. Contains the questions associated with observed Llama 1,024-token truncations for this condition, plus no test-split items. Run with exactly the condition named in 'conditions' so new 2,048-token outputs can be compared with the saved 1,024-token dev-pilot outputs.",
+  "selection_rule": "Deterministic extraction: every hit_output_limit case in the source run's scores.json for this condition; source manifest order preserved within each dataset.",
+  "source_run": "outputs/dev_pilot_llama",
+  "source_manifest": "data/manifests/dev_pilot.json",
+  "conditions": [
+    "epistrophe"
+  ],
+  "pools": {
+    "logiqa_v2": {
+      "split": "validation",
+      "example_ids": [
+        "logiqa_v2-validation-00448",
+        "logiqa_v2-validation-00858"
+      ],
+      "selected_count": 2,
+      "source_pool": "logiqa_v2"
+    }
+  },
+  "problems": []
+}

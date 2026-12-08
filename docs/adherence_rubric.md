@@ -11,6 +11,20 @@ Status: **development rubric for the pilot.** Ambiguities that could not
 be settled mechanically are listed under *Open questions* rather than
 silently resolved.
 
+## Clarified alliteration status (2026-12-08)
+
+The implementation described below is **letter-primary** and remains the
+frozen final-study policy by explicit decision on 2026-12-08: letter identity
+determines deterministic pass/fail, pronunciation evidence is advisory, and
+routing can send some letter-pass/sound-conflict cases to the judge. It does
+**not** implement a full phonetic policy because a letter-rule failure cannot
+be rescued by cross-letter sound matching, and unknown pronunciation does not
+itself trigger review. The final report must therefore describe alliteration
+as orthographic initial-letter repetition, not purely phonetic assessment. See
+`docs/final_execution_plan.md` and `reports/alliteration_policy_probe.md`.
+Historical adherence records remain associated with evaluator v1.1.1 and are
+not overwritten.
+
 ## Shared policies
 
 **Evaluated text (derived view).** The evaluator looks at a *reasoning

@@ -1,0 +1,158 @@
+{
+  "config_version": "final_experiment.v2",
+  "status": "draft_pending_validation",
+  "created_at": "2026-12-08T19:59:46.671715+00:00",
+  "supersedes": "configs/final_experiment.v1.draft.json",
+  "scope": {
+    "final_questions_per_dataset": 50,
+    "same_questions_across_models_and_conditions": true,
+    "manifest_count_check": {
+      "observed": {
+        "gsm8k": 50,
+        "logiqa_v2": 50
+      }
+    },
+    "excluded": [
+      "repeated_sampling",
+      "combined_constraints",
+      "new_constraints",
+      "alliteration_meter_rewriting_or_few_shot"
+    ]
+  },
+  "matrix": {
+    "zero_shot": {
+      "conditions": [
+        "answer_only",
+        "prose_reasoning",
+        "line_breaks",
+        "anaphora",
+        "epistrophe",
+        "alliteration",
+        "rhyme_scheme",
+        "meter"
+      ],
+      "generations": 2400
+    },
+    "posthoc_rhyme_rewrite": {
+      "max_generations": 300,
+      "source_condition": "prose_reasoning",
+      "target_condition": "rhyme_scheme",
+      "eligibility": "non-empty visible reasoning and exactly one FINAL_ANSWER marker; correctness irrelevant; unusable/missing sources are explicit pipeline failures"
+    },
+    "two_shot": {
+      "conditions": [
+        "rhyme_scheme",
+        "prose_reasoning"
+      ],
+      "shots": 2,
+      "generations": 600,
+      "matching": "same demonstration identities/order, target wording, output format, decoding, output cap"
+    },
+    "planned_total_max": 3300
+  },
+  "data_manifests": {
+    "development": "data/manifests/final_dev_debug.json",
+    "demonstrations": "data/manifests/final_demo_candidates.json",
+    "final": "data/manifests/final_eval_n50_seed20261204.json",
+    "sampling": "data/manifests/final_sampling_subset_n10_seed20261205.json"
+  },
+  "data_manifest_index_sha256": "6c82c7d8172cd24069576e53033c40c5e12967b6c49c05e8cdff624aaee8b9ed",
+  "models": [
+    {
+      "config": "configs/model_qwen2.5-7b-instruct-4bit.json",
+      "config_sha256": "2a2bc4aecb2eb2bb6186df2c5aaa67261436de9da9542d46d76f128d017f03e0",
+      "backend": "mlx_local",
+      "repo_id": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed",
+      "openai_model_snapshot": null
+    },
+    {
+      "config": "configs/model_llama-3.1-8b-instruct-4bit.json",
+      "config_sha256": "19e497eaa4dfeddaf7af26922dc2e0aa765bbd483d48cd9bb226af67693160b9",
+      "backend": "mlx_local",
+      "repo_id": "mlx-community/Meta-Llama-3.1-8B-Instruct-4bit",
+      "revision": "241a666dad6cb93c8ff213d39a7f34a36bf26db4",
+      "openai_model_snapshot": null
+    },
+    {
+      "config": "configs/model_gpt-4o-2024-08-06.json",
+      "config_sha256": "1ed262be0c84b008841f95ea964306d41850697002c33ac587a2960b4858d852",
+      "backend": "openai",
+      "repo_id": null,
+      "revision": null,
+      "openai_model_snapshot": "gpt-4o-2024-08-06"
+    }
+  ],
+  "decoding": {
+    "output_cap_tokens": 1024,
+    "local_models": "greedy argmax (mlx make_sampler(temp=0.0)); no repetition penalty",
+    "gpt4o": "temperature=0 requested; provider does not guarantee bit-identical repeats",
+    "truncation_policy": "preserve as failures/outcomes; never repair, extend, or regenerate merely because truncated/wrong/malformed/nonadherent"
+  },
+  "input_modes": {
+    "direct": "zero-shot conditions",
+    "rewrite_rhyme": {
+      "prompt": "prompts/rewrite/rhyme_scheme.txt",
+      "prompt_sha256": "f10ee403b320834af3ce067787b3d2a2137816fe3b0f60e07606ef3d87894549"
+    },
+    "two_shot": {
+      "demonstration_bank": null,
+      "demonstration_bank_sha256": null,
+      "response_fields": {
+        "rhyme_scheme": "rhyme_response",
+        "prose_reasoning": "prose_response"
+      }
+    }
+  },
+  "prompt_template_sha256": {
+    "system": "0eec75335d8d3b4317e0ef3b148315cfcf66885217e7340801796affeb824dc1",
+    "answer_only": "d1fcd963cf9e291a24125d4ffa5db0987066a5ec24f78e1e29e2e254f2f02425",
+    "prose_reasoning": "a9d70bdff8f750e3ec16942934eeda4f39fa4dc530e9eed441f97c86a3095cf7",
+    "line_breaks": "010493423ea9dd900b9c14e3188e031e29a08ad036db734cb752756e547e3a3e",
+    "anaphora": "6031c1a92d3e64a6cda2cd709e5b60b28c6febb55049a8d01632969971337505",
+    "epistrophe": "aedef25a157978f3f8183158917db7ee138c7ada5a315068c701739068cad32d",
+    "alliteration": "efcf41f011e95e7ff4fda9183e2b41078a1ee5f6a29d5f1222f4e5e4ebaabd5b",
+    "rhyme_scheme": "4ec49a64926931a6ac7c1c735872ba5ce4eb03be2e1163a242d71d08beb43526",
+    "meter": "a04f066927821a282cb37de3ae65efa13fc7984a8e4453aaa5d2bbf5dbd4c722"
+  },
+  "alliteration_policy": {
+    "decision": "current_letter_primary",
+    "prompt_decision": "keep_letter_wording",
+    "note": "must match the implemented evaluator/rubric versions at freeze time"
+  },
+  "evaluation_policy": {
+    "answer_scoring": "strict line-anchored uppercase FINAL_ANSWER only; missing/malformed/ambiguous/truncated finals are unsuccessful outcomes",
+    "adherence_py_sha256": "9ebed24c3872c8b820d440df0e3c0d5eee6147483beb5d264f27579c94efff17",
+    "evaluator_policy_sha256": "aa29aad688c61b082a2c04bf9b09975deca11aee105120fb2678867201c8ea00",
+    "parser_sha256": "85fddebb420381c7171832df6d8e429ba328a4c9aa8254accb60b0bea7ca636a",
+    "scorer_sha256": "4060e99d4c2d41a6e66c0399d255f4e33b7cb5e699b5a9fc97a11109fe0c6eb8",
+    "judge_config": "configs/judge_gpt-5-mini-2025-08-07.json",
+    "judge_config_sha256": "3a4714111431abc58be8d881af3ab5b0bd743ad437ee802ad9d764d5b4b9fbd6",
+    "rewrite_preservation": {
+      "evaluator": "scripts/eval_preservation.py",
+      "evaluator_sha256": "d7112cf6f0af39143176616336e066424d8f06cac5ad005e352dbe6f91b0abc1",
+      "rubric": "judge/rubrics/rewrite_preservation.txt",
+      "rubric_sha256": "ab82dff051f52535776361a31f939c98b24dd4a5c7e397f67d2197e3df3bcbb2"
+    }
+  },
+  "budget": {
+    "total_cap_usd": 20.0,
+    "judging_subcap_usd": 8.0,
+    "note": "sub-cap applies only if the user has explicitly approved changing configs/budget.json"
+  },
+  "resume_policy": {
+    "generation": "append-only completed question/condition work skipped; changed cache identity requires a new output directory",
+    "judging": "sequential ledger-guarded; ambiguous provider failures reserved; no silent evaluator substitution"
+  },
+  "freeze_dependencies": {
+    "satisfied": [
+      "explicit alliteration evaluator/prompt decision (letter-primary retained)",
+      "explicit budget sub-cap approval ($8 judging within $20 total)"
+    ],
+    "pending": [
+      "validated manually reviewed demonstration bank",
+      "bounded smoke checkpoint inspected",
+      "no pending implementation changes affecting prompts/evaluators"
+    ]
+  }
+}

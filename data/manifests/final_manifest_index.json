@@ -1,0 +1,49 @@
+{
+  "seed": 20261204,
+  "sampling_seed": 20261205,
+  "matching_rule": "gsm8k: exact question string; logiqa_v2: (context, question, option texts in A,B,C,D label order). The non-unique upstream source_id is never used.",
+  "limitations": "Content matching is exact after the repository's established key: GSM8K question text; LogiQA passage+question+ordered A-D option texts. Reordered options, paraphrases, and near-duplicates are not detected. For final evaluation this script conservatively excludes any test item whose content occurs anywhere in the corresponding development pool, which is stricter than excluding only previously used items.",
+  "exclusion_sources": {
+    "data/manifests/pilot.json": 40,
+    "data/manifests/pilot_disjoint.json": 40,
+    "data/manifests/screening4.json": 4,
+    "data/manifests/dev_pilot.json": 16,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/controls_gpt4o/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/controls_llama/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/controls_qwen/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/dev_pilot_gpt4o/responses.jsonl": 16,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/dev_pilot_llama/responses.jsonl": 16,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/dev_pilot_qwen/responses.jsonl": 16,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/pilot_baseline/responses.jsonl": 40,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/poetic_smoke/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/poetic_smoke_all9/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/poetic_smoke_rhyme_v2/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/poetic_smoke_v3/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/screening_gpt4o/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/screening_llama/responses.jsonl": 4,
+    "/Users/divyaramesh/Desktop/Fall 2026/6975/project/outputs/screening_qwen/responses.jsonl": 4
+  },
+  "files": {
+    "development": "data/manifests/final_dev_debug.json",
+    "demonstrations": "data/manifests/final_demo_candidates.json",
+    "final": "data/manifests/final_eval_n50_seed20261204.json",
+    "sampling": "data/manifests/final_sampling_subset_n10_seed20261205.json"
+  },
+  "validation": {
+    "problems": [],
+    "counts": {
+      "gsm8k": {
+        "development": 28,
+        "demonstrations": 15,
+        "final": 50,
+        "sampling": 10
+      },
+      "logiqa_v2": {
+        "development": 28,
+        "demonstrations": 15,
+        "final": 50,
+        "sampling": 10
+      }
+    }
+  }
+}

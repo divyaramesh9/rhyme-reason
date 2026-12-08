@@ -1,0 +1,11 @@
+REWRITE PRESERVATION operational rubric (v1)
+
+Compare the visible reasoning and final answer of the source prose solution with the visible reasoning and final answer of its rhyming rewrite.
+
+Assess all four dimensions:
+1. Final answer preservation: the rewrite's FINAL_ANSWER payload represents the same conclusion as the source's FINAL_ANSWER payload. Formatting differences that do not change the represented answer may count as preserved; substantive answer changes are altered.
+2. Essential operations or logic: quantities, mathematical operations, intermediate results, option eliminations, implications, and other logical relationships needed by the source chain are preserved. Minor compression is acceptable only when no essential step is lost.
+3. Contradictions or unsupported steps: the rewrite must not contradict the source or introduce new substantive reasoning that was unsupported by the source. Rhyme-driven wording changes are acceptable only when they preserve meaning.
+4. Poetic filler: rhyme words and phrasing must not replace reasoning with decorative, vague, or irrelevant text.
+
+Do not evaluate whether the source answer is correct. Do not use a gold answer. Keeping the same final answer is necessary but not sufficient for a preserved verdict. If key evidence is missing, malformed, or genuinely ambiguous, use uncertain.

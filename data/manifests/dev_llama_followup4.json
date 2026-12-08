@@ -1,0 +1,51 @@
+{
+  "name": "dev_llama_followup4",
+  "stage": "development",
+  "seed": 20261208,
+  "purpose": "Predetermined supplemental Llama development batch for estimating formatting/looping prevalence across all eight conditions; not held-out evaluation data.",
+  "selection_rule": "For each dataset: start from final_dev_debug IDs in manifest order, exclude IDs already present in dev_pilot.json (including the five cap-test cases), then random.Random(20261208).sample the remaining IDs to 4 per dataset.",
+  "pools": {
+    "gsm8k": {
+      "split": "train",
+      "example_ids": [
+        "gsm8k-train-00244",
+        "gsm8k-train-00839",
+        "gsm8k-train-03456",
+        "gsm8k-train-06033"
+      ],
+      "selected_count": 4,
+      "content_hashes": {
+        "gsm8k-train-00244": "32d08d2af1335a547c6c21d02f48af5e839770f8c04d745e71f54241f383df73",
+        "gsm8k-train-00839": "ac23dfd1e88433b8805619dc4a099fb2b8d94755c50cc3613ac1076de8f2443a",
+        "gsm8k-train-03456": "d089be3f34f471ca2c17588353a222da87812b3ca55469498f8d04b41a238742",
+        "gsm8k-train-06033": "97824a50224a5a340d375579aba1f3e4ec28aa45454ffce1de7afc1045eb7efe"
+      }
+    },
+    "logiqa_v2": {
+      "split": "validation",
+      "example_ids": [
+        "logiqa_v2-validation-00061",
+        "logiqa_v2-validation-00209",
+        "logiqa_v2-validation-00563",
+        "logiqa_v2-validation-01385"
+      ],
+      "selected_count": 4,
+      "content_hashes": {
+        "logiqa_v2-validation-00061": "02008cf4cd93f20f28281a5dd04bd61e51b3b23d518078661ad7484f951d5c08",
+        "logiqa_v2-validation-00209": "b05339ec8719e6031340f15e2b567c2e4ee04552e83be2e34b909b82d2b6f29f",
+        "logiqa_v2-validation-00563": "26d4694ce0a43ef0f9eb3a288a788186455e2909ed6c88a72a6e251e0eb196c1",
+        "logiqa_v2-validation-01385": "105b8e1b11bd1e482c45ecde9548955501d2dff4935b0ba0ea53a2563ddd86ad"
+      }
+    }
+  },
+  "excluded": {
+    "gsm8k": {
+      "already_in_dev_pilot": 8,
+      "candidate_count": 20
+    },
+    "logiqa_v2": {
+      "already_in_dev_pilot": 8,
+      "candidate_count": 20
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "stage": "development",
+  "seed": 20261204,
+  "matching_rule": "gsm8k: exact question string; logiqa_v2: (context, question, option texts in A,B,C,D label order). The non-unique upstream source_id is never used.",
+  "limitations": "Content matching is exact after the repository's established key: GSM8K question text; LogiQA passage+question+ordered A-D option texts. Reordered options, paraphrases, and near-duplicates are not detected. For final evaluation this script conservatively excludes any test item whose content occurs anywhere in the corresponding development pool, which is stricter than excluding only previously used items.",
+  "dataset_versions": "data/manifests/sources.json",
+  "name": "final_demo_candidates",
+  "purpose": "Unvalidated demonstration candidates for the next stage; not a validated demonstration bank.",
+  "selection_seed": 20261215,
+  "pools": {
+    "gsm8k": {
+      "split": "train",
+      "example_ids": [
+        "gsm8k-train-00544",
+        "gsm8k-train-00992",
+        "gsm8k-train-01103",
+        "gsm8k-train-01902",
+        "gsm8k-train-02205",
+        "gsm8k-train-02712",
+        "gsm8k-train-02933",
+        "gsm8k-train-03990",
+        "gsm8k-train-04219",
+        "gsm8k-train-04314",
+        "gsm8k-train-04383",
+        "gsm8k-train-05221",
+        "gsm8k-train-05230",
+        "gsm8k-train-06228",
+        "gsm8k-train-06929"
+      ],
+      "eligible_count": 7445,
+      "excluded": {
+        "used_or_prior_id": 28,
+        "content_in_test_or_dev": 0,
+        "duplicate_content_in_pool": 0
+      },
+      "shortfall": 0,
+      "content_hashes": {
+        "gsm8k-train-00544": "7da88e5d4be4eb813d8bd60eff148146e36896db45eef8974892cbf14d602f99",
+        "gsm8k-train-00992": "0e225fa85ae049ccebd2abaef8e8233739e74b7dcbd4b56fd85bac210ac1ef69",
+        "gsm8k-train-01103": "1eb8b822a8999d2f46b14d16056d68f06d3005df1c16030efd292560e21eab55",
+        "gsm8k-train-01902": "02ede141e727fa4944aaa0e7bd3d6a576043964993e7872f03ef93850ca7e658",
+        "gsm8k-train-02205": "0e59dedfd3463465895f0d076b1f313eb8e8566cfd89610bc10d3a7a058487a1",
+        "gsm8k-train-02712": "32474388c6b0275c87403053af4c6bc73642cd2f55d5eafff9481d3a56715384",
+        "gsm8k-train-02933": "1985855ce87cd04ff8b05029809736863b16519ed3607ae6b0014b46435cccbe",
+        "gsm8k-train-03990": "0b3a1b6eaa9f3ac110cbff9eaf6c752c63e54bc2860d00e7fcfb9d8101e6924c",
+        "gsm8k-train-04219": "dbf94ee9ec55e7fe2ee72d464ae4e3dfb7f39b3d050d2358a9149f64d05a740f",
+        "gsm8k-train-04314": "71a13db116d4e2f48bfa89988a6da1d7dc0697a6cecf4575c8362384143f86e7",
+        "gsm8k-train-04383": "9180b2b200a2f8638eae73d62baa3b72f50da313744de5e624bfcbea987bc74e",
+        "gsm8k-train-05221": "26b89d435315299ee32d456b26a738eb3da101efe110857ece847a49f9a2e1db",
+        "gsm8k-train-05230": "81028ab7af45d5c373b588b7e850de9b4f787f651775016df6a21f7d135cb35d",
+        "gsm8k-train-06228": "6823660d83dea8490ba7042e9da10860ce193ddefe18ff6d230963962ed68811",
+        "gsm8k-train-06929": "7202a93842e50cc14fec3506b4072145294250786f079669154288b09d787cae"
+      }
+    },
+    "logiqa_v2": {
+      "split": "validation",
+      "example_ids": [
+        "logiqa_v2-validation-00139",
+        "logiqa_v2-validation-00256",
+        "logiqa_v2-validation-00288",
+        "logiqa_v2-validation-00494",
+        "logiqa_v2-validation-00553",
+        "logiqa_v2-validation-00574",
+        "logiqa_v2-validation-00706",
+        "logiqa_v2-validation-00762",
+        "logiqa_v2-validation-01036",
+        "logiqa_v2-validation-01094",
+        "logiqa_v2-validation-01119",
+        "logiqa_v2-validation-01136",
+        "logiqa_v2-validation-01173",
+        "logiqa_v2-validation-01358",
+        "logiqa_v2-validation-01360"
+      ],
+      "eligible_count": 1497,
+      "excluded": {
+        "used_or_prior_id": 28,
+        "content_in_test_or_dev": 31,
+        "duplicate_content_in_pool": 13
+      },
+      "shortfall": 0,
+      "content_hashes": {
+        "logiqa_v2-validation-00139": "48f69dc6f43c43dff1e904d34e093c4760c840c54a3c44374241a4d8ca279fc6",
+        "logiqa_v2-validation-00256": "c3da40f4982e72e91f54beb3c3a50c345c806fd3743821e3b6c904111279bc27",
+        "logiqa_v2-validation-00288": "2d3311ee14cf9e7d5e33bfa44a26571d238440bcc422eaf271666bf2c28665c2",
+        "logiqa_v2-validation-00494": "ae2e7cec2a3295b1ae0fa78b769379d850e1fd33697b9b2ce69c203fd86a693b",
+        "logiqa_v2-validation-00553": "98aeee8e24c94aeac27ffc449a203cd287baa1894ff93c9071d35166e4b689b2",
+        "logiqa_v2-validation-00574": "10635a34bb0f16f08cc61c2e48ee9f02a206defc32c57d8344f1ab3cff494ae1",
+        "logiqa_v2-validation-00706": "d127a5bdd0f610400028e9ad55b5068d5a135c9e215837d2508417e5e4d98bb0",
+        "logiqa_v2-validation-00762": "47c122850b05d5b5a0d9b0100554acb1b034da3f5b371a4e79d56cef5a17e052",
+        "logiqa_v2-validation-01036": "62b73a5fb61ac5558c79a7e0da27bef9c44fa0814436daad99543784422cf7c5",
+        "logiqa_v2-validation-01094": "5147acb1a065f8ddc76e5b588d77bbbc04a5e66d9eef5b9c7de407a7e75f3bf9",
+        "logiqa_v2-validation-01119": "41089e70fe09089e76df8c1838e6dfb3f6bf98aef33c8110418fc61fbd8bd309",
+        "logiqa_v2-validation-01136": "3831eaa0bae440dcd8ccbcb3f03bcfea53e3a85fe93bf0247e30bfb9d5cb3925",
+        "logiqa_v2-validation-01173": "e2de3a9d51a82b60757dde0bc7bc8383df88ab34581d0f488636b7149fecc6ae",
+        "logiqa_v2-validation-01358": "aa3a970b18a379a262aab945f4b642c13340bcefae8d61595f2b5201db41f382",
+        "logiqa_v2-validation-01360": "2e005552330db576223b46adbe0189e783a14c664cfc8325f1219566d2a9d66e"
+      }
+    }
+  },
+  "problems": []
+}

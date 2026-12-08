@@ -1,0 +1,355 @@
+{
+  "stage": "evaluation",
+  "seed": 20261204,
+  "matching_rule": "gsm8k: exact question string; logiqa_v2: (context, question, option texts in A,B,C,D label order). The non-unique upstream source_id is never used.",
+  "limitations": "Content matching is exact after the repository's established key: GSM8K question text; LogiQA passage+question+ordered A-D option texts. Reordered options, paraphrases, and near-duplicates are not detected. For final evaluation this script conservatively excludes any test item whose content occurs anywhere in the corresponding development pool, which is stricter than excluding only previously used items.",
+  "dataset_versions": "data/manifests/sources.json",
+  "name": "final_eval_n50_seed20261204",
+  "purpose": "Held-out final evaluation questions from official test splits.",
+  "pools": {
+    "gsm8k": {
+      "split": "test",
+      "eval_pool_size": 1319,
+      "eligible_count": 1319,
+      "example_ids": [
+        "gsm8k-test-00005",
+        "gsm8k-test-00016",
+        "gsm8k-test-00031",
+        "gsm8k-test-00035",
+        "gsm8k-test-00043",
+        "gsm8k-test-00092",
+        "gsm8k-test-00108",
+        "gsm8k-test-00139",
+        "gsm8k-test-00155",
+        "gsm8k-test-00160",
+        "gsm8k-test-00169",
+        "gsm8k-test-00205",
+        "gsm8k-test-00271",
+        "gsm8k-test-00333",
+        "gsm8k-test-00353",
+        "gsm8k-test-00360",
+        "gsm8k-test-00371",
+        "gsm8k-test-00384",
+        "gsm8k-test-00401",
+        "gsm8k-test-00409",
+        "gsm8k-test-00414",
+        "gsm8k-test-00417",
+        "gsm8k-test-00418",
+        "gsm8k-test-00452",
+        "gsm8k-test-00538",
+        "gsm8k-test-00548",
+        "gsm8k-test-00607",
+        "gsm8k-test-00686",
+        "gsm8k-test-00722",
+        "gsm8k-test-00761",
+        "gsm8k-test-00772",
+        "gsm8k-test-00792",
+        "gsm8k-test-00817",
+        "gsm8k-test-00957",
+        "gsm8k-test-01004",
+        "gsm8k-test-01022",
+        "gsm8k-test-01025",
+        "gsm8k-test-01081",
+        "gsm8k-test-01110",
+        "gsm8k-test-01129",
+        "gsm8k-test-01130",
+        "gsm8k-test-01147",
+        "gsm8k-test-01157",
+        "gsm8k-test-01173",
+        "gsm8k-test-01178",
+        "gsm8k-test-01207",
+        "gsm8k-test-01214",
+        "gsm8k-test-01243",
+        "gsm8k-test-01285",
+        "gsm8k-test-01316"
+      ],
+      "selected_count": 50,
+      "excluded": [],
+      "content_hashes": {
+        "gsm8k-test-00005": "6514fbcc2688554180eaaac8144c572e26068907e04e8d82299c184de2aa305e",
+        "gsm8k-test-00016": "04b609b00af3d5ff940c7957cbbf41fef6ecaade703f6a2f10a88a3737a9897d",
+        "gsm8k-test-00031": "15f89b1fa8a3024117485d6154bc6d61b9da234df529f75c29653b6fdc1e1f68",
+        "gsm8k-test-00035": "a27bb3d1b2369f8c7fed94c667ce9400e332abf87a7269646a50eaecfb75bbff",
+        "gsm8k-test-00043": "d3899f693afa4ef3c70c940465cf439570c4f5242d02ed8843fc12433576f212",
+        "gsm8k-test-00092": "aa8aae1fa78042099c33d954a05cba99dd3c31212e0974ad51e348ab54e1e0a3",
+        "gsm8k-test-00108": "d16845425217cdddf3a1cdc1d01ba783ccac053914b8840891f3b6aca63a7c43",
+        "gsm8k-test-00139": "b382bec9c6288fd4cae7264cbd25b1f0e61353b757cfdcd9704287f64ba130a5",
+        "gsm8k-test-00155": "1b23f0256d1180ab88dd1ec8d1968b16b118c06afae0ef3b7ebcd1bff52a7d1e",
+        "gsm8k-test-00160": "71e4cbc70c536d8b6c1ad96c2b96716bc451cd70ae0d83145215181c0da1c95c",
+        "gsm8k-test-00169": "63b103aedf41e93155d98f8079a099c9360b7bf1d63670add576a2a2e035e649",
+        "gsm8k-test-00205": "8f0d59815efeeab781183cf13f6f78cc68d4f34e4ca98a0552027e58eb478873",
+        "gsm8k-test-00271": "4cea98e3678e9f045ef9ca9eac8d3de3b07d12d5359c99527c3edfd36ee4dcaa",
+        "gsm8k-test-00333": "6ebad7fe4074b8b11a623c4fbf72ed64079044ac26458ad39b41a4b2d1e450c8",
+        "gsm8k-test-00353": "c02b6c708d80237e90913439c18aa0c12c749680250b344c927cfea8e4f02506",
+        "gsm8k-test-00360": "408e459e43de2bab001dd0f4ddda17acc4de318f4e404c2458c84def35cfec53",
+        "gsm8k-test-00371": "9543a3818e6db4d9e46e6c9fa7d2cb54f409df7e54a371c52f0e43a5e9f33010",
+        "gsm8k-test-00384": "064ad67b6e206c3dbec0477bdc85631b7879d9d54e0e761137a43d0ea3b77fda",
+        "gsm8k-test-00401": "b036db06d313731bfe06e974df671bf3c112791ff4b8806aa87139e904ae7099",
+        "gsm8k-test-00409": "b24d6710355acda1a9513afb20a12b920425b88135b8178c0b4bc938ff594d74",
+        "gsm8k-test-00414": "5bc1f2fded112e0b2330ab7f7ab42f882700409bcc9eb1f0e293325a61631ae5",
+        "gsm8k-test-00417": "993242bc6d773d64acfdabd28dd9e312ff75bb668984143d2db6734b918ba52a",
+        "gsm8k-test-00418": "8df57702fb6af7303553ed69010bec0170e133522b49d2fa95ed5dbf96c85d6c",
+        "gsm8k-test-00452": "34c692fa33f3cc89092e01b9bcd4673ee13877b1cb654923e868ea1332474af9",
+        "gsm8k-test-00538": "e94ad62432bc35bc13499ecc51e7caf5f267e67b0b8d4dc4b39987498293d54a",
+        "gsm8k-test-00548": "694ef22f543c0e685d3d909dd5baa9ebf5c5c995bda29a9fd61e12a84035ea99",
+        "gsm8k-test-00607": "57b5c6f3b1c75e2248a1a450375b87d3252c7f14b5cb10b3345779f4a867e39b",
+        "gsm8k-test-00686": "9d9bf428acbabbaf8b39bfb9f2136c3c9263c5555a3ceff27f8fadaa564f61d9",
+        "gsm8k-test-00722": "3f4fe19005231647f57fe66bcf2c5358f333a6489849f0d6f273d3364f4ca7a1",
+        "gsm8k-test-00761": "d2e0abe111b4196d5e379797cfa60bc0f2fc2593fa69634d71b2e43c2d93f163",
+        "gsm8k-test-00772": "fc0fd1c52e07a2a278f18e979ff72279847f9c8849c25c07775d7a9948242aa3",
+        "gsm8k-test-00792": "6d3c4312795717294d31e87495b08a91bb5fc74458d3b3d5340872ea5175a476",
+        "gsm8k-test-00817": "dd2fb0ee0f2143ebc3b51355cb50d2f94029f12a9b838e0be764433820e87bbc",
+        "gsm8k-test-00957": "9ca6efabd4f7a4f035da3cb43775b3858414af8acb5569313f63ee7ba16416b7",
+        "gsm8k-test-01004": "f86c4b10719cd00b7b49958e5e1936b575fa96f33e494628d0132c60539034a9",
+        "gsm8k-test-01022": "ef91231eb41b49e1f44c90f55c426a5c13ab6de72ee1c45238941d26107059c0",
+        "gsm8k-test-01025": "a478756d7fb83be75fb398030eed34f1df351a80b60c73fde5bc1f98216cc528",
+        "gsm8k-test-01081": "88139c995f59b77b101355265ed1fd6ca9a553781df1b36ee7089a68e1f726a5",
+        "gsm8k-test-01110": "37e8e1ae4c47fb1cea6bb565b81898778c106cea62dcc9bab4dff4562b825b27",
+        "gsm8k-test-01129": "b726893bd2db0a9789dabb76321f40159a20ff1c7e06fc3dc3c83449d4b8a4bc",
+        "gsm8k-test-01130": "5f1dd2fc70c735088f33dd695a2c7bec7c3a4277e7062dadbda18f46f020190a",
+        "gsm8k-test-01147": "21d8ad2dbdb75a56f4dde560bbe9607412ee754c9b19f3eff2cc69139b40bdc9",
+        "gsm8k-test-01157": "ebd6248f637fc4371fa7131a304153a4a69ddf86d7d48d45d67296b16149df2a",
+        "gsm8k-test-01173": "cd5d66cb6f5ba86e5c67446821d0dea00df420fe3ba6abef1c5d3015a6a261aa",
+        "gsm8k-test-01178": "190ac64b41e00a5fe17a747b5499d516da8cd6f78ce409ca524e1b63c2077104",
+        "gsm8k-test-01207": "fa88a6c64397d8a174b497677f86cba5949fd9422ec9ccffde19c138f4162103",
+        "gsm8k-test-01214": "37dd7486b089c5633292147c74599e0aed264bd5a31b9483c40db7d619126270",
+        "gsm8k-test-01243": "c7abf41bddf45dec71ae9451512b1760964f717835e81d7648de516413d140a5",
+        "gsm8k-test-01285": "deca4645908b22714eec652cc5eddf25935921f08ac1c22e5b2d173be56960ea",
+        "gsm8k-test-01316": "daec080cda8254799484702f86974db91429774c7634f7a829425becf6832ae4"
+      }
+    },
+    "logiqa_v2": {
+      "split": "test",
+      "eval_pool_size": 1572,
+      "eligible_count": 1542,
+      "example_ids": [
+        "logiqa_v2-test-00005",
+        "logiqa_v2-test-00017",
+        "logiqa_v2-test-00036",
+        "logiqa_v2-test-00044",
+        "logiqa_v2-test-00093",
+        "logiqa_v2-test-00157",
+        "logiqa_v2-test-00162",
+        "logiqa_v2-test-00171",
+        "logiqa_v2-test-00209",
+        "logiqa_v2-test-00276",
+        "logiqa_v2-test-00338",
+        "logiqa_v2-test-00358",
+        "logiqa_v2-test-00365",
+        "logiqa_v2-test-00377",
+        "logiqa_v2-test-00390",
+        "logiqa_v2-test-00407",
+        "logiqa_v2-test-00415",
+        "logiqa_v2-test-00420",
+        "logiqa_v2-test-00423",
+        "logiqa_v2-test-00424",
+        "logiqa_v2-test-00458",
+        "logiqa_v2-test-00547",
+        "logiqa_v2-test-00558",
+        "logiqa_v2-test-00617",
+        "logiqa_v2-test-00698",
+        "logiqa_v2-test-00734",
+        "logiqa_v2-test-00774",
+        "logiqa_v2-test-00785",
+        "logiqa_v2-test-00806",
+        "logiqa_v2-test-00831",
+        "logiqa_v2-test-00973",
+        "logiqa_v2-test-01022",
+        "logiqa_v2-test-01040",
+        "logiqa_v2-test-01043",
+        "logiqa_v2-test-01100",
+        "logiqa_v2-test-01129",
+        "logiqa_v2-test-01148",
+        "logiqa_v2-test-01149",
+        "logiqa_v2-test-01166",
+        "logiqa_v2-test-01176",
+        "logiqa_v2-test-01192",
+        "logiqa_v2-test-01197",
+        "logiqa_v2-test-01227",
+        "logiqa_v2-test-01234",
+        "logiqa_v2-test-01265",
+        "logiqa_v2-test-01310",
+        "logiqa_v2-test-01341",
+        "logiqa_v2-test-01441",
+        "logiqa_v2-test-01478",
+        "logiqa_v2-test-01525"
+      ],
+      "selected_count": 50,
+      "excluded": [
+        {
+          "example_id": "logiqa_v2-test-00009",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00107",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00188",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00204",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00214",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00376",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00469",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00481",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00519",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00551",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00666",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00669",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00753",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00797",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00915",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00946",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00983",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-00990",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01059",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01209",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01247",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01258",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01268",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01275",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01307",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01373",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01443",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01495",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01507",
+          "reason": "content_occurs_in_development_pool"
+        },
+        {
+          "example_id": "logiqa_v2-test-01550",
+          "reason": "content_occurs_in_development_pool"
+        }
+      ],
+      "content_hashes": {
+        "logiqa_v2-test-00005": "c9e697d701cb5e159baa00df3574859124074597f8b0bf2c514074ad3b4a302a",
+        "logiqa_v2-test-00017": "0332f16fb4eb4215226af137e0221c57323f5381b30ba2ced64e1fc53acc8741",
+        "logiqa_v2-test-00036": "fe95c52373b412c45d1dbc109966681315713acb2444afc07472f073979850b2",
+        "logiqa_v2-test-00044": "46c8bbd15c1f53634499e84260cef638f381fef68ba0f1afaeb44e77b99df68e",
+        "logiqa_v2-test-00093": "c38c8adf62654d848ef947d76b1c32e0c25ae7aafcd61a6628744a121c98e987",
+        "logiqa_v2-test-00157": "3143e477922648455d99bf64d4484035d864b2be240ef739d432381f433d0ddb",
+        "logiqa_v2-test-00162": "c221305550e5a6eeb2db3a213b24ff01a2b0ca31568c856d8600af68b5f1c070",
+        "logiqa_v2-test-00171": "1133bbd1b958bff6550b25e55d09a27a71bf6b1e24e0fde6a3c2f954cad92289",
+        "logiqa_v2-test-00209": "2afbd8a9df68a629fde30f7f31b1578d4456a97192a4f7794955cc46cc5e4244",
+        "logiqa_v2-test-00276": "88f1e12acd1f06baddaf7501ed07b8abd1ee84db7e60d9f36c8a492eeb82acf6",
+        "logiqa_v2-test-00338": "8623796ad9b27df58f921e428bd7e1aaceb12f5ee27086ec2abd7ae14ef4451c",
+        "logiqa_v2-test-00358": "58f6459f9c0bc476bcc6f4e216f87c0d703c52fa587971dcd38f45fa251606b0",
+        "logiqa_v2-test-00365": "afaa5d61814008033343881017b7400f8eaac8df37c34317e4b009a2471145b8",
+        "logiqa_v2-test-00377": "801257e0e001e9206be6b14c94f3c4299ffa5659f544f65a24423f43402ba2d3",
+        "logiqa_v2-test-00390": "2444d4a205a7e3b988106a7348e5818b383f8eb6e26cd247f64a1e18f60e58b7",
+        "logiqa_v2-test-00407": "00e3b49526638e0a5b941a50ec89472c2b3becd4834349a3a5297441b9d8b82c",
+        "logiqa_v2-test-00415": "40dcb116e0374e64a67a8f285227e1a659c42c71b74c4c03940bef6fbcb6493f",
+        "logiqa_v2-test-00420": "f57b0eeb1b2dd09b202cf85db2b7166593b57d0c5a231d7aa8c3c28520f084a7",
+        "logiqa_v2-test-00423": "de62069978c8e435ca0185ebe44fb8f960c718ee09ee0582df14289897d5dda5",
+        "logiqa_v2-test-00424": "f6d96cc0edd2f456d6838aa5de1605c7614a165f283048d5f587f20c979c70bb",
+        "logiqa_v2-test-00458": "d2030cd6e6583ba26bc9e6b03bda52a5930b11661e2ef8ddd9344ecdae746912",
+        "logiqa_v2-test-00547": "b2d517146f600071e8ad39869c8e973654758befb8878c42ecdd412d4eb2000e",
+        "logiqa_v2-test-00558": "3f1f43cfd66fab44811b8e07ef9c289d9cf8556cb08331bd2be3834cc2cd2830",
+        "logiqa_v2-test-00617": "3cf2af9c8a33fe3f74188a855a5b64fec33aa1fa2891bbd3f07d538b847d7ddb",
+        "logiqa_v2-test-00698": "f2b3f231a6a7997c25d127edd88df8a2a3450c4abbb8de0077174d0b33ee6675",
+        "logiqa_v2-test-00734": "679ba0e0090144f7a49eb9c4613b72932921bbd7c9a9d5684be541b35f303cef",
+        "logiqa_v2-test-00774": "9213a676895bfad4452208c51c6b5c0e0339a9696a0bec72f4156d79315236b4",
+        "logiqa_v2-test-00785": "b2fb48c1a9cc35f109f9e775ef6d971a7a24e0443d331f93924579db64336d90",
+        "logiqa_v2-test-00806": "71615519299ae33cbed9510d521461bcbc81d83c771fdeac9ccc3935b0359cbd",
+        "logiqa_v2-test-00831": "46356be178ccddf2d98ad4162ce4b943ce4e417fa9dcf4795f8f3b572b474eb5",
+        "logiqa_v2-test-00973": "813095a920bf7913cb6c27008f0f2212e1727d3eccb28f9ea7640ed209dd9ed2",
+        "logiqa_v2-test-01022": "78aff36e062e5f3fd122b0492c8c987a8c42d346f09babda5349c83d24db80c7",
+        "logiqa_v2-test-01040": "7bb407a57771a63dc4a2fdb01e701b3ebdf81fbf1f6e3f3af42636e785eb2de3",
+        "logiqa_v2-test-01043": "327f8837014488f7ea36d64afb46a5b3d49dff1574ade439b67021094f31db13",
+        "logiqa_v2-test-01100": "dc2b9af249cd45c64bc3df4e6b8aa2160489350dee9e23ed3fe93b1b41eee92c",
+        "logiqa_v2-test-01129": "e1144cf2719bc24452593a9ed0a490ec9d5824536d9873916eaa5734f645dd8d",
+        "logiqa_v2-test-01148": "3b39e3a4fc2dde2dd07f073ae616030b0ed54db76b9240534089e3dd4b3a1113",
+        "logiqa_v2-test-01149": "3480c9853e2fa668689fecb1ba1a6938828a221179953412d5dad106196a8f33",
+        "logiqa_v2-test-01166": "764c47ddf5ec55410cdd095a0f683fa7d0116482cdefb5c476f6bcf237210511",
+        "logiqa_v2-test-01176": "2dd15f530b8a5e5b518c0fa2f7ab2e3695575d82b23649d80a9bfd770da15942",
+        "logiqa_v2-test-01192": "1cec83bca8b8a200e737a96b99fa3225b554f85db6b0a1cc6d82aa30fdd236ca",
+        "logiqa_v2-test-01197": "2f97ea80e0542d93b61f6537ad1d10460cdb69b40d4fb6383197ea5fa2f78d91",
+        "logiqa_v2-test-01227": "93aa1b40a82a7de90f07ba1bae542ee0412b398fd8e6c2031bf54cf576fa4924",
+        "logiqa_v2-test-01234": "8ffd61de2ab31498c39a9cc4b216b644afd17f0dd3abbe19b5f3dc7388191b2e",
+        "logiqa_v2-test-01265": "dc3acb2dd5d7933ee73f07c62ec78f86b1cbf27eaceee3c10636c7f8e0317305",
+        "logiqa_v2-test-01310": "55e3e290917337b31eccb8a6c8aa5507c1198d9bd28cd54c1163c195ef57ef39",
+        "logiqa_v2-test-01341": "82ba80b21e83e9094313115216a6594ee1c0fdcce19456312ee2308207819a95",
+        "logiqa_v2-test-01441": "a9f1040d7849dc083cd4d35a8e2b57fc8e785da2c67c24856e43e061e111661e",
+        "logiqa_v2-test-01478": "5ef0702a0ba8c558fa75ad7c31804eb0a5b1bf9ffac7d4ecb881e16dd1b9483f",
+        "logiqa_v2-test-01525": "b4b00269c2514074919e7864e35b4c99b2ca6f97293b3135802dda06f3139b01"
+      }
+    }
+  },
+  "problems": []
+}

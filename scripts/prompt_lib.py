@@ -116,3 +116,88 @@ def build_messages(record: dict, condition: str, templates: dict) -> list[dict]:
         {"role": "user", "content": build_user_message(record, condition,
                                                        templates)},
     ]
+
+
+# --------------------------------------------------------------------------
+# Final-experiment extension prompt construction
+# --------------------------------------------------------------------------
+
+def load_rewrite_template(device: str = "rhyme_scheme",
+                          prompt_dir: Path = PROMPT_DIR) -> string.Template:
+    """Load the post-hoc rewriting template for one poetic device.
+
+    Rewrite templates live in prompts/rewrite/ rather than the top-level
+    prompt directory so they cannot be mistaken for direct-generation
+    conditions by available_conditions().
+    """
+    path = prompt_dir / "rewrite" / f"{device}.txt"
+    return string.Template(path.read_text(encoding="utf-8"))
+
+
+def build_rewrite_user_message(record: dict, source_response: str,
+                               rewrite_template: string.Template) -> str:
+    """Render the post-hoc rewrite instruction.
+
+    ``source_response`` is inserted verbatim. It is a saved model output,
+    not a gold answer or a corrected reference solution.
+    """
+    return rewrite_template.substitute(
+        question_block=question_block(record),
+        answer_spec=answer_spec(record["dataset"]),
+        source_response=source_response,
+    )
+
+
+def build_rewrite_messages(record: dict, source_response: str,
+                           templates: dict,
+                           rewrite_template: string.Template) -> list[dict]:
+    """Fresh conversation for one post-hoc rewrite request."""
+    return [
+        {"role": "system", "content": templates["system"].strip()},
+        {"role": "user", "content": build_rewrite_user_message(
+            record, source_response, rewrite_template)},
+    ]
+
+
+def demonstration_response_key(condition: str) -> str:
+    """Bank field used as the assistant example for a few-shot condition."""
+    if condition == "prose_reasoning":
+        return "prose_response"
+    if condition == "rhyme_scheme":
+        return "rhyme_response"
+    raise ValueError(
+        f"no few-shot demonstration response is defined for {condition!r}")
+
+
+def build_fewshot_messages(record: dict, condition: str, templates: dict,
+                           demo_bank: dict) -> list[dict]:
+    """Build the matched two-shot conversation for one target question.
+
+    Demonstrations are ordinary user/assistant turns using exactly the same
+    condition template as the fresh target question. The bank supplies two
+    dataset-specific examples in a frozen order; the prose control uses the
+    same demonstration identities but their original prose responses.
+    """
+    try:
+        examples = demo_bank["datasets"][record["dataset"]]["examples"]
+    except KeyError:
+        raise KeyError(
+            f"demonstration bank has no examples for {record['dataset']!r}"
+        ) from None
+    response_key = demonstration_response_key(condition)
+    ordered = sorted(examples, key=lambda e: e["order"])
+    messages = [{"role": "system", "content": templates["system"].strip()}]
+    for ex in ordered:
+        if response_key not in ex:
+            raise KeyError(
+                f"demonstration {ex.get('example_id')} lacks {response_key}")
+        messages.append({
+            "role": "user",
+            "content": build_user_message(ex["input"], condition, templates),
+        })
+        messages.append({"role": "assistant", "content": ex[response_key]})
+    messages.append({
+        "role": "user",
+        "content": build_user_message(record, condition, templates),
+    })
+    return messages

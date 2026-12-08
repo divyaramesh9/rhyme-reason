@@ -85,7 +85,8 @@ MEMORY_FIELD_DOC = {
 # Keys absent from older run_config.json files get these implied values
 # when checking resume compatibility, so pre-backend runs can still
 # resume under the new code.
-IMPLIED_COMPAT_DEFAULTS = {"backend": "mlx_local"}
+IMPLIED_COMPAT_DEFAULTS = {"backend": "mlx_local", "input_mode": "direct"}
+INPUT_MODES = ("direct", "rewrite_rhyme", "two_shot")
 
 
 # --------------------------------------------------------------------------
@@ -126,14 +127,17 @@ def load_manifest_examples(manifest_path: Path,
 
 def build_compatibility(model_cfg: dict, manifest_path: Path,
                         prompt_dir: Path, conditions: list[str],
-                        max_new_tokens: int, chat_template_sha: str) -> dict:
+                        max_new_tokens: int, chat_template_sha: str,
+                        input_mode: str = "direct",
+                        source_run_dir: Path | None = None,
+                        demo_bank_path: Path | None = None) -> dict:
     """Fields whose change makes resuming into this run invalid."""
     try:
         manifest_display = str(manifest_path.relative_to(REPO_ROOT))
     except ValueError:
         manifest_display = str(manifest_path)
     ident = backends.model_identity(model_cfg)
-    return {
+    compat = {
         "backend": ident["backend"],
         "model_repo": ident["repo"],
         "model_revision": ident["revision"],
@@ -150,7 +154,19 @@ def build_compatibility(model_cfg: dict, manifest_path: Path,
         "max_new_tokens": max_new_tokens,
         "sampler": backends.decoding_spec(model_cfg, max_new_tokens),
         "conditions": sorted(conditions),
+        "input_mode": input_mode,
     }
+    if input_mode == "rewrite_rhyme":
+        rewrite_path = prompt_dir / "rewrite" / "rhyme_scheme.txt"
+        compat["rewrite_prompt_template_sha256"] = common.sha256_file(
+            rewrite_path)
+        compat["source_run_dir"] = str(source_run_dir)
+        compat["source_run_config_sha256"] = common.sha256_file(
+            source_run_dir / CONFIG_FILE)
+    elif input_mode == "two_shot":
+        compat["demo_bank_path"] = str(demo_bank_path)
+        compat["demo_bank_sha256"] = common.sha256_file(demo_bank_path)
+    return compat
 
 
 def check_resume_compat(stored: dict, current: dict) -> list[str]:
@@ -181,18 +197,170 @@ def check_resume_compat(stored: dict, current: dict) -> list[str]:
 
 
 # --------------------------------------------------------------------------
+# Extension inputs: saved prose sources and demonstration banks
+# --------------------------------------------------------------------------
+
+def load_source_prose_responses(source_run_dir: Path) -> tuple[dict, dict]:
+    """Load saved zero-shot prose responses keyed by example id.
+
+    Returns (unique_sources, duplicates). No gold data are read: the saved
+    response record already contains only model-visible messages and output.
+    """
+    responses = common.read_jsonl(source_run_dir / RESPONSES_FILE)
+    grouped: dict[str, list[dict]] = {}
+    for rec in responses:
+        if rec.get("condition") == "prose_reasoning":
+            grouped.setdefault(rec["example_id"], []).append(rec)
+    unique = {eid: rs[0] for eid, rs in grouped.items() if len(rs) == 1}
+    duplicates = {eid: rs for eid, rs in grouped.items() if len(rs) > 1}
+    return unique, duplicates
+
+
+def check_source_model_compat(source_run_dir: Path, model_cfg: dict) -> list[str]:
+    """Human-readable mismatches between a rewrite run and its source run."""
+    cfg_path = source_run_dir / CONFIG_FILE
+    if not cfg_path.exists():
+        return [f"source run config does not exist: {cfg_path}"]
+    stored = json.loads(cfg_path.read_text(encoding="utf-8"))["compatibility"]
+    ident = backends.model_identity(model_cfg)
+    problems = []
+    for key, current in (("backend", ident["backend"]),
+                         ("model_repo", ident["repo"]),
+                         ("model_revision", ident["revision"])):
+        old = stored.get(key, IMPLIED_COMPAT_DEFAULTS.get(key))
+        if old != current:
+            problems.append(f"source model {key}: {old!r} != {current!r}")
+    return problems
+
+
+def rewrite_source_status(source: dict | None) -> tuple[str, str]:
+    """Eligibility of one saved zero-shot prose response for rewriting.
+
+    Correctness is deliberately irrelevant. A response is eligible when it
+    has one unambiguous FINAL_ANSWER marker and non-empty visible text before
+    that marker. Missing/truncated and conflicting-final cases are unusable
+    because there is no complete source conclusion to preserve.
+    """
+    if source is None:
+        return "missing_source_response", \
+            "no saved prose response exists for this example/model"
+    raw = rp.record_raw_text(source)
+    fa_status, values = rp.extract_final_answer(raw)
+    if fa_status != "ok":
+        return "missing_or_ambiguous_final_answer", \
+            f"source final-answer status is {fa_status}"
+    m = rp.FINAL_ANSWER_LINE_RE.search(raw)
+    visible_before_final = raw[:m.start()] if m else ""
+    if not visible_before_final.strip():
+        return "empty_visible_reasoning", \
+            "source has no visible reasoning text before FINAL_ANSWER"
+    if not values or not values[0].strip():
+        return "empty_final_answer", "source final-answer payload is empty"
+    return "eligible", "eligible"
+
+
+def rewrite_source_plan(examples: list[dict], sources: dict,
+                        duplicates: dict) -> tuple[dict, list[dict]]:
+    """Split examples into eligible rewrite inputs and predefined failures."""
+    eligible, unavailable = {}, []
+    for rec in examples:
+        eid = rec["example_id"]
+        if eid in duplicates:
+            status, reason = "duplicate_source_responses", \
+                f"{len(duplicates[eid])} saved prose responses; ambiguous source"
+            source = None
+        else:
+            source = sources.get(eid)
+            status, reason = rewrite_source_status(source)
+        if status == "eligible":
+            eligible[eid] = source
+        else:
+            unavailable.append({
+                "example_id": eid,
+                "dataset": rec["dataset"],
+                "source_status": status,
+                "reason": reason,
+                "source_response_sha256": (
+                    common.sha256_text(rp.record_raw_text(source))
+                    if source is not None else None),
+            })
+    return eligible, unavailable
+
+
+def validate_demo_bank(demo_bank: dict) -> list[str]:
+    """Structural checks for the shared two-shot demonstration bank."""
+    problems = []
+    if demo_bank.get("bank_version") != "final_demo_bank.v1":
+        problems.append("bank_version is not final_demo_bank.v1")
+    datasets = demo_bank.get("datasets")
+    if not isinstance(datasets, dict):
+        return problems + ["missing datasets object"]
+    forbidden = {"gold_answer", "source_answer", "reference_reasoning", "answer"}
+    for dataset, payload in sorted(datasets.items()):
+        examples = payload.get("examples", [])
+        if len(examples) != 2:
+            problems.append(f"{dataset}: expected exactly 2 demonstrations, "
+                            f"found {len(examples)}")
+        orders = sorted(e.get("order") for e in examples)
+        if orders != [1, 2]:
+            problems.append(f"{dataset}: demonstration orders are {orders}, "
+                            "expected [1, 2]")
+        for e in examples:
+            inp = e.get("input") or {}
+            leaked = forbidden & set(inp)
+            if leaked:
+                problems.append(f"{dataset}/{e.get('example_id')}: answer "
+                                f"fields in input: {sorted(leaked)}")
+            for key in ("prose_response", "rhyme_response"):
+                if not isinstance(e.get(key), str) or not e[key].strip():
+                    problems.append(f"{dataset}/{e.get('example_id')}: "
+                                    f"missing non-empty {key}")
+            if not (e.get("manual_review") or {}).get("approved"):
+                problems.append(f"{dataset}/{e.get('example_id')}: manual "
+                                "review is not approved")
+    return problems
+
+
+def load_demo_bank(path: Path) -> dict:
+    bank = json.loads(path.read_text(encoding="utf-8"))
+    problems = validate_demo_bank(bank)
+    if problems:
+        raise SystemExit("invalid demonstration bank:\n- " + "\n- ".join(problems))
+    return bank
+
+
+def build_work_messages(rec: dict, cond: str, templates: dict,
+                        input_mode: str, rewrite_template=None,
+                        source: dict | None = None,
+                        demo_bank: dict | None = None) -> list[dict]:
+    """Build messages for the selected generation input mode."""
+    if input_mode == "direct":
+        return prompt_lib.build_messages(rec, cond, templates)
+    if input_mode == "rewrite_rhyme":
+        return prompt_lib.build_rewrite_messages(
+            rec, rp.record_raw_text(source), templates, rewrite_template)
+    if input_mode == "two_shot":
+        return prompt_lib.build_fewshot_messages(rec, cond, templates,
+                                                 demo_bank)
+    raise ValueError(f"unknown input mode {input_mode!r}")
+
+
+# --------------------------------------------------------------------------
 # Generation
 # --------------------------------------------------------------------------
 
 def dry_run_report(examples: list[dict], conditions: list[str],
                    templates: dict, model_cfg: dict,
                    manifest_path: Path, done: set,
-                   stage: str) -> str:
+                   stage: str, input_mode: str = "direct",
+                   messages_by_pair: dict | None = None,
+                   unavailable_sources: list[dict] | None = None) -> str:
     """Render planned prompts + counts without touching a model."""
     ident = backends.model_identity(model_cfg)
     lines = [
         "DRY RUN -- no model loaded or downloaded; nothing written.",
         f"stage: {stage}",
+        f"input mode: {input_mode}",
         f"manifest: {manifest_path} (sha256 {common.sha256_file(manifest_path)[:12]}...)",
         f"backend: {ident['backend']}",
         f"model (not loaded): {ident['repo']}@{ident['revision']}",
@@ -210,11 +378,16 @@ def dry_run_report(examples: list[dict], conditions: list[str],
         + (f"; {len(done)} already completed" if done else "")
         + f"; {len(work)} would be generated now)"
     )
-    if ident["backend"] == "openai":
+    if unavailable_sources:
+        lines.append(
+            f"unusable/missing rewrite sources: {len(unavailable_sources)} "
+            "(these are predefined pipeline failures, not silent omissions)"
+        )
+    if ident["backend"] == "openai" and messages_by_pair:
         est_in = sum(
-            backends.estimate_input_tokens(
-                prompt_lib.build_messages(rec, c, templates))
-            for rec in examples for c in conditions)
+            backends.estimate_input_tokens(messages_by_pair[(rec["example_id"], c)])
+            for rec in examples for c in conditions
+            if (rec["example_id"], c) in messages_by_pair)
         lines.append(
             "note: OpenAI run -- requests are sequential with a "
             "per-request budget reservation; run estimate_cost.py for a "
@@ -232,7 +405,13 @@ def dry_run_report(examples: list[dict], conditions: list[str],
             f"=== [{i}/{n_pairs}] {rec['example_id']} | {rec['dataset']} "
             f"| {cond}{' [already done]' if skipped else ''} ==="
         )
-        lines.append(prompt_lib.build_user_message(rec, cond, templates))
+        msgs = (messages_by_pair or {}).get((rec["example_id"], cond))
+        if msgs is None:
+            lines.append(prompt_lib.build_user_message(rec, cond, templates))
+        else:
+            for m in msgs:
+                lines.append(f"--- {m['role']} ---")
+                lines.append(m["content"])
         lines.append("")
     return "\n".join(lines)
 
@@ -272,6 +451,16 @@ def main() -> int:
                     help="JSON model config; 'backend' selects mlx_local "
                          "or openai")
     ap.add_argument("--prompts-dir", type=Path, default=prompt_lib.PROMPT_DIR)
+    ap.add_argument("--input-mode", choices=INPUT_MODES, default="direct",
+                    help="direct zero-shot generation, post-hoc rhyme "
+                         "rewriting from a saved prose run, or matched "
+                         "two-shot generation")
+    ap.add_argument("--source-run-dir", type=Path, default=None,
+                    help="required for --input-mode rewrite_rhyme: run "
+                         "containing this model's zero-shot prose responses")
+    ap.add_argument("--demo-bank", type=Path, default=None,
+                    help="required for --input-mode two_shot: validated "
+                         "shared demonstration bank JSON")
     ap.add_argument("--processed-dir", type=Path, default=PROCESSED_DIR,
                     help="directory holding *.inputs.jsonl (default: "
                          "data/processed)")
@@ -296,6 +485,56 @@ def main() -> int:
     examples = load_manifest_examples(
         args.manifest, args.limit_per_dataset, args.processed_dir)
 
+    input_mode = args.input_mode
+    rewrite_template = None
+    source_by_id: dict[str, dict] = {}
+    unavailable_sources: list[dict] = []
+    demo_bank = None
+    if input_mode == "rewrite_rhyme":
+        if args.conditions != ["rhyme_scheme"]:
+            raise SystemExit(
+                "error: rewrite_rhyme requires exactly --conditions rhyme_scheme")
+        if args.source_run_dir is None:
+            raise SystemExit("error: rewrite_rhyme requires --source-run-dir")
+        if args.demo_bank is not None:
+            raise SystemExit("error: --demo-bank is only valid with two_shot")
+        problems = check_source_model_compat(args.source_run_dir, model_cfg)
+        if problems:
+            raise SystemExit("error: rewrite source/model mismatch:\n- "
+                             + "\n- ".join(problems))
+        sources, duplicates = load_source_prose_responses(args.source_run_dir)
+        source_by_id, unavailable_sources = rewrite_source_plan(
+            examples, sources, duplicates)
+        rewrite_template = prompt_lib.load_rewrite_template(
+            "rhyme_scheme", args.prompts_dir)
+    elif input_mode == "two_shot":
+        if args.demo_bank is None:
+            raise SystemExit("error: two_shot requires --demo-bank")
+        if args.source_run_dir is not None:
+            raise SystemExit("error: --source-run-dir is only valid with "
+                             "rewrite_rhyme")
+        bad_fewshot = [c for c in args.conditions if c not in
+                       ("prose_reasoning", "rhyme_scheme")]
+        if bad_fewshot:
+            raise SystemExit(
+                f"error: two_shot supports only prose_reasoning and "
+                f"rhyme_scheme, not {bad_fewshot}")
+        demo_bank = load_demo_bank(args.demo_bank)
+    elif args.source_run_dir is not None or args.demo_bank is not None:
+        raise SystemExit("error: --source-run-dir/--demo-bank require the "
+                         "corresponding non-direct input mode")
+
+    generation_examples = [
+        rec for rec in examples
+        if input_mode != "rewrite_rhyme" or rec["example_id"] in source_by_id
+    ]
+    messages_by_pair = {
+        (rec["example_id"], cond): build_work_messages(
+            rec, cond, templates, input_mode, rewrite_template,
+            source_by_id.get(rec["example_id"]), demo_bank)
+        for rec in generation_examples for cond in args.conditions
+    }
+
     manifest_json = json.loads(args.manifest.read_text(encoding="utf-8"))
     stage = args.stage or manifest_json.get("stage") or "development"
 
@@ -311,8 +550,11 @@ def main() -> int:
 
     # ---- dry run: render and exit before any model/provider import ----
     if args.dry_run:
-        print(dry_run_report(examples, args.conditions, templates,
-                             model_cfg, args.manifest, done, stage))
+        print(dry_run_report(generation_examples, args.conditions, templates,
+                             model_cfg, args.manifest, done, stage,
+                             input_mode=input_mode,
+                             messages_by_pair=messages_by_pair,
+                             unavailable_sources=unavailable_sources))
         return 0
 
     # ---- prepare backend (local snapshot load or provider client) -----
@@ -329,7 +571,9 @@ def main() -> int:
 
     compat = build_compatibility(model_cfg, args.manifest, args.prompts_dir,
                                  args.conditions, args.max_new_tokens,
-                                 chat_sha)
+                                 chat_sha, input_mode=input_mode,
+                                 source_run_dir=args.source_run_dir,
+                                 demo_bank_path=args.demo_bank)
     compat["model_revision"] = ident["revision"]
 
     # ---- create or validate the run directory ----
@@ -356,9 +600,38 @@ def main() -> int:
                                           ensure_ascii=False) + "\n")
         resumed = False
 
+    if input_mode == "rewrite_rhyme" and unavailable_sources:
+        already_recorded = {
+            (f["example_id"], f["condition"], f.get("source_status"))
+            for f in common.read_jsonl(failures_path)
+            if f.get("error_type") == "UnusableRewriteSource"
+        }
+        newly_recorded = 0
+        by_example = {rec["example_id"]: rec for rec in examples}
+        for item in unavailable_sources:
+            rec = by_example[item["example_id"]]
+            for cond in args.conditions:
+                marker = (rec["example_id"], cond, item["source_status"])
+                if marker in already_recorded:
+                    continue
+                exc = RuntimeError(item["reason"])
+                record_failure(failures_path, rec, cond, exc, {
+                    "error_type": "UnusableRewriteSource",
+                    "retryable": False,
+                    "source_status": item["source_status"],
+                    "source_run_dir": str(args.source_run_dir),
+                    "source_response_sha256": item["source_response_sha256"],
+                    "input_mode": input_mode,
+                })
+                newly_recorded += 1
+        if newly_recorded:
+            print(f"  recorded {newly_recorded} non-retryable rewrite-source "
+                  "failure row(s); these questions remain in scoring "
+                  "denominators")
+
     work = [
         (rec, cond)
-        for rec in examples
+        for rec in generation_examples
         for cond in args.conditions
         if (rec["example_id"], cond) not in done
     ]
@@ -368,7 +641,8 @@ def main() -> int:
         f"  backend: {ident['backend']}\n"
         f"  model: {ident['repo']}@{str(ident['revision'])[:12]}\n"
         f"  prepared in {prepare_seconds:.1f}s\n"
-        f"  {len(examples)} examples x {len(args.conditions)} conditions; "
+        f"  {len(examples)} manifest examples x {len(args.conditions)} conditions; "
+        f"{len(generation_examples)} generable examples; "
         f"{len(done)} already completed, {len(work)} to generate"
     )
     if not work:
@@ -390,6 +664,7 @@ def main() -> int:
         "resumed": resumed,
         "prepare_seconds": round(prepare_seconds, 3),
         "limit_per_dataset": args.limit_per_dataset,
+        "input_mode": input_mode,
         "conditions": args.conditions,
         "planned": len(work),
         "completed": 0,
@@ -403,7 +678,7 @@ def main() -> int:
             eid = rec["example_id"]
             reservation = None
             try:
-                messages = prompt_lib.build_messages(rec, cond, templates)
+                messages = messages_by_pair[(eid, cond)]
                 if is_openai:
                     est_in = backends.estimate_input_tokens(messages)
                     est_cost = budget_mod.conservative_cost(
@@ -458,6 +733,35 @@ def main() -> int:
             parsed = rp.extract_reasoning_fields(
                 result["raw_response"],
                 prompt_lib.expects_reasoning(cond, templates))
+            extension_meta = {"input_mode": input_mode}
+            if input_mode == "rewrite_rhyme":
+                source = source_by_id[eid]
+                source_raw = rp.record_raw_text(source)
+                extension_meta["rewrite"] = {
+                    "source_run_dir": str(args.source_run_dir),
+                    "source_run_id": source.get("run_id"),
+                    "source_example_id": source["example_id"],
+                    "source_condition": source["condition"],
+                    "source_response_sha256": common.sha256_text(source_raw),
+                    "source_recorded_at": source.get("recorded_at"),
+                    "source_final_answer_text": source.get("final_answer_text"),
+                    "source_final_answer_status": source.get("final_answer_status"),
+                    "source_reasoning_parse_status": source.get(
+                        "reasoning_parse_status"),
+                    "source_hit_output_limit": source.get("hit_output_limit"),
+                }
+            elif input_mode == "two_shot":
+                bank_examples = sorted(
+                    demo_bank["datasets"][rec["dataset"]]["examples"],
+                    key=lambda e: e["order"])
+                extension_meta["few_shot"] = {
+                    "demo_bank_path": str(args.demo_bank),
+                    "demo_bank_sha256": common.sha256_file(args.demo_bank),
+                    "shots": 2,
+                    "demonstration_ids": [e["example_id"] for e in bank_examples],
+                    "demonstration_response_field":
+                        prompt_lib.demonstration_response_key(cond),
+                }
             record = {
                 "example_id": eid,
                 "dataset": rec["dataset"],
@@ -466,6 +770,11 @@ def main() -> int:
                 "stage": stage,
                 "model": model_meta,
                 "messages": messages,
+                **extension_meta,
+                # Store the requested cap on every record, not only in
+                # run_config: cap comparisons can then mix run dirs in one
+                # table without losing which limit produced which output.
+                "requested_max_new_tokens": args.max_new_tokens,
                 **result,
                 **parsed,
                 "recorded_at": common.utc_now(),

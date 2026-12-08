@@ -1,0 +1,161 @@
+{
+  "config_version": "final_experiment.v1",
+  "status": "draft_pending_decisions",
+  "created_at": "2026-12-07T21:13:41.542759+00:00",
+  "scope": {
+    "name": "A target scope (draft only)",
+    "final_questions_per_dataset": 50,
+    "sampling_questions_per_dataset": 10,
+    "manifest_count_check": {
+      "expected_per_dataset": 50,
+      "observed": {
+        "gsm8k": 50,
+        "logiqa_v2": 50
+      },
+      "mismatches": {}
+    }
+  },
+  "data_manifests": {
+    "development": "data/manifests/final_dev_debug.json",
+    "demonstrations": "data/manifests/final_demo_candidates.json",
+    "final": "data/manifests/final_eval_n50_seed20261204.json",
+    "sampling": "data/manifests/final_sampling_subset_n10_seed20261205.json"
+  },
+  "data_manifest_index_sha256": "6c82c7d8172cd24069576e53033c40c5e12967b6c49c05e8cdff624aaee8b9ed",
+  "models": [
+    {
+      "config": "configs/model_qwen2.5-7b-instruct-4bit.json",
+      "config_sha256": "2a2bc4aecb2eb2bb6186df2c5aaa67261436de9da9542d46d76f128d017f03e0",
+      "backend": "mlx_local",
+      "repo_id": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed",
+      "openai_model_snapshot": null,
+      "quantization": {
+        "bits": 4,
+        "format": "MLX",
+        "exact_details": "recorded in run_config environment after snapshot load"
+      }
+    },
+    {
+      "config": "configs/model_llama-3.1-8b-instruct-4bit.json",
+      "config_sha256": "19e497eaa4dfeddaf7af26922dc2e0aa765bbd483d48cd9bb226af67693160b9",
+      "backend": "mlx_local",
+      "repo_id": "mlx-community/Meta-Llama-3.1-8B-Instruct-4bit",
+      "revision": "241a666dad6cb93c8ff213d39a7f34a36bf26db4",
+      "openai_model_snapshot": null,
+      "quantization": {
+        "bits": 4,
+        "format": "MLX",
+        "exact_details": "recorded in run_config environment after snapshot load"
+      }
+    },
+    {
+      "config": "configs/model_gpt-4o-2024-08-06.json",
+      "config_sha256": "1ed262be0c84b008841f95ea964306d41850697002c33ac587a2960b4858d852",
+      "backend": "openai",
+      "repo_id": null,
+      "revision": null,
+      "openai_model_snapshot": "gpt-4o-2024-08-06",
+      "quantization": null
+    }
+  ],
+  "zero_shot": {
+    "conditions": [
+      "answer_only",
+      "prose_reasoning",
+      "line_breaks",
+      "anaphora",
+      "epistrophe",
+      "alliteration",
+      "rhyme_scheme",
+      "meter"
+    ],
+    "decoding": {
+      "local_models": "greedy argmax (mlx make_sampler(temp=0.0))",
+      "gpt4o": "temperature=0 requested; provider does not guarantee bit-identical repeats"
+    }
+  },
+  "rewriting": {
+    "constraints": [
+      "alliteration",
+      "rhyme_scheme",
+      "meter"
+    ],
+    "status": "PENDING -- prompts and preservation judge not developed/validated"
+  },
+  "few_shot": {
+    "conditions": [
+      "prose_reasoning",
+      "alliteration",
+      "rhyme_scheme",
+      "meter"
+    ],
+    "status": "PENDING -- validated demonstration bank and prompts do not exist yet"
+  },
+  "repeated_sampling": {
+    "conditions": [
+      "prose_reasoning",
+      "alliteration",
+      "rhyme_scheme",
+      "meter"
+    ],
+    "prompting_modes": [
+      "zero_shot",
+      "few_shot"
+    ],
+    "attempts_per_question_condition_mode": 8,
+    "temperature": 0.7,
+    "implementation_status": "PENDING -- current generation/scoring code is single-attempt greedy/zero-temperature oriented"
+  },
+  "output_tokens": {
+    "requested_output_cap": 2048,
+    "cap_decision_status": "provisional; not chosen until cap test results",
+    "decoding_settings_note": "same cap across matched zero-shot/few-shot comparisons; no condition-specific brevity instructions"
+  },
+  "prompt_template_sha256": {
+    "system": "0eec75335d8d3b4317e0ef3b148315cfcf66885217e7340801796affeb824dc1",
+    "answer_only": "d1fcd963cf9e291a24125d4ffa5db0987066a5ec24f78e1e29e2e254f2f02425",
+    "prose_reasoning": "a9d70bdff8f750e3ec16942934eeda4f39fa4dc530e9eed441f97c86a3095cf7",
+    "line_breaks": "010493423ea9dd900b9c14e3188e031e29a08ad036db734cb752756e547e3a3e",
+    "anaphora": "6031c1a92d3e64a6cda2cd709e5b60b28c6febb55049a8d01632969971337505",
+    "epistrophe": "aedef25a157978f3f8183158917db7ee138c7ada5a315068c701739068cad32d",
+    "alliteration": "efcf41f011e95e7ff4fda9183e2b41078a1ee5f6a29d5f1222f4e5e4ebaabd5b",
+    "rhyme_scheme": "4ec49a64926931a6ac7c1c735872ba5ce4eb03be2e1163a242d71d08beb43526",
+    "meter": "a04f066927821a282cb37de3ae65efa13fc7984a8e4453aaa5d2bbf5dbd4c722"
+  },
+  "evaluation_policy": {
+    "adherence_evaluator_version_file": "scripts/adherence.py",
+    "adherence_py_sha256": "9ebed24c3872c8b820d440df0e3c0d5eee6147483beb5d264f27579c94efff17",
+    "evaluator_policy_sha256": "aa29aad688c61b082a2c04bf9b09975deca11aee105120fb2678867201c8ea00",
+    "judge_config": "configs/judge_gpt-5-mini-2025-08-07.json",
+    "judge_config_sha256": "3a4714111431abc58be8d881af3ab5b0bd743ad437ee802ad9d764d5b4b9fbd6",
+    "parser_sha256": "85fddebb420381c7171832df6d8e429ba328a4c9aa8254accb60b0bea7ca636a",
+    "scorer_sha256": "4060e99d4c2d41a6e66c0399d255f4e33b7cb5e699b5a9fc97a11109fe0c6eb8"
+  },
+  "parser_scoring_policy": {
+    "final_answer_marker": "line-anchored exact uppercase FINAL_ANSWER:",
+    "answer_only": "does not require REASONING; extra text is flagged but the designated final answer is still scored",
+    "gsm8k": "exact numeric comparison after whitespace/$/thousands-comma/one-trailing-period normalization; fractions or words are malformed",
+    "logiqa_v2": "single A-D letter, case-insensitive, optional trailing period",
+    "missing_or_ambiguous": "explicit incorrect outcomes; never scavenged from reasoning"
+  },
+  "failure_policy": {
+    "truncation": "preserved and counted; never repaired or extended in place",
+    "generation_failures": "recorded in failures.jsonl and retried only on resume before a success exists",
+    "unresolved_judgments": "remain unresolved/provisional; never silently counted as pass or fail"
+  },
+  "resume_policy": {
+    "generation": "completed example/condition work is appended once and skipped; changed model/prompt/manifest/settings requires a new output directory",
+    "paid_calls": "sequential ledger-guarded calls; ambiguous provider failures remain reserved for manual review"
+  },
+  "not_frozen_dependencies": [
+    "validated demonstration bank",
+    "rewrite prompts and rewrite-preservation evaluation",
+    "few-shot prompts and formatting validation",
+    "repeated-sampling generation/scoring support",
+    "human audit comparison and evaluator acceptance decisions",
+    "output-cap decision based on measured 2,048-token development runs"
+  ],
+  "superseded_by": "configs/final_experiment.v2.draft.json",
+  "superseded_reason": "user revised scope on 2026-12-08: repeated sampling and broader extensions excluded; rhyme-only extension retained"
+}
