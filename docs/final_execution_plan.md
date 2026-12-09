@@ -58,7 +58,7 @@ Complete:
 Not complete / not yet validated:
 
 - alliteration policy decision is now recorded: letter-primary evaluator and letter-worded prompt remain frozen;
-- no validated demonstration bank exists yet;
+- demonstration bank is built and validated: `data/manifests/final_demo_bank.v1.json`, sha256 `1f3295431479485c0b8d2a322e91712eb057da5f7112300efbf0ec9b7a1797bf`;
 - no real rewrite or two-shot generation has been run;
 - preservation judging has not been validated on development examples;
 - final config is still draft: `configs/final_experiment.v2.draft.json`;
@@ -118,8 +118,10 @@ not the clarified phonetic policy.
 
 ### Budget decision needed
 
-Current ledger: committed **$0.9374**, open **$0.0000**. Existing judging
-committed: **$0.6258**. You approved a revised cumulative judging sub-cap of
+Current ledger after completed demonstration construction: committed
+**$1.1756**, open **$0.0000**. Demonstration generation/adherence/preservation
+cost about **$0.2382**, within the bounded validation allowance. Existing judging
+committed includes both pilot judging and demonstration judging. You approved a revised cumulative judging sub-cap of
 **$8.00** within the unchanged $20 total cap on 2026-12-08, and
 `configs/budget.json` now reflects that cap. About $7.37 remains for future
 judging after the $0.63 already committed, covering expected judging plus some

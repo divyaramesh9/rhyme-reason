@@ -3,4 +3,4 @@ constructed_preserved,preserved,same operation and final answer
 constructed_altered_final,altered,final answer and arithmetic change
 constructed_altered_operation,altered,same final answer but contradictory operation
 constructed_poetic_filler,altered,substantive calculation replaced by filler
-constructed_uncertain_compression,uncertain,same answer but compressed reasoning makes substantive preservation uncertain
+constructed_uncertain_compression,altered,same answer but compressed reasoning makes substantive preservation uncertain

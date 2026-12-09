@@ -151,13 +151,24 @@ def write_review_files(rows: list[dict], prose_run_dir: Path,
     files_dir.mkdir(parents=True, exist_ok=True)
     prose = responses_by_key(prose_run_dir)
     rewrites = responses_by_key(rewrite_run_dir)
+    inputs = input_records_for_run(prose_run_dir)
     for row in rows:
         eid = row["example_id"]
         p = prose.get((eid, "prose_reasoning"))
         r = rewrites.get((eid, "rhyme_scheme"))
+        inp = inputs.get(eid, {})
+        input_lines = [inp.get("question", "<missing question>")]
+        if inp.get("context"):
+            input_lines.insert(0, "Context:\n" + inp["context"])
+        if inp.get("options"):
+            input_lines.append("Options:")
+            input_lines.extend(f"{k}. {v}" for k, v in inp["options"].items())
         text = [
             f"example_id: {eid}",
             f"dataset: {row['dataset']}",
+            "",
+            "=== MODEL-VISIBLE PROBLEM INPUT (no gold answer) ===",
+            "\n".join(input_lines),
             "",
             "=== ZERO-SHOT PROSE RESPONSE (verbatim) ===",
             rp.record_raw_text(p) if p else "<missing>",

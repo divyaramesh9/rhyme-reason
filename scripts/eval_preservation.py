@@ -523,25 +523,25 @@ def fixture_cases() -> list[dict]:
     return [
         {"case_id": "constructed_preserved", "intent": "preserved",
          "source": src_correct,
-         "rewrite": "REASONING:\nTom has two apples to count\nThree more apples join the amount\nTwo plus three is five\nSo the total is five\n\nFINAL_ANSWER: 5",
+         "rewrite": "REASONING:\nTom starts with two apples in his sack\nThree more apples join the stack\nTwo plus three makes five; the total is plain\nSo the final count is five, as the numbers explain\n\nFINAL_ANSWER: 5",
          "note": "same operation and final answer"},
         {"case_id": "constructed_altered_final", "intent": "altered",
          "source": src_correct,
-         "rewrite": "REASONING:\nTom has two apples to count\nThree more apples join the amount\nTwo plus three is six\nSo the total is six\n\nFINAL_ANSWER: 6",
+         "rewrite": "REASONING:\nTom starts with two apples in his sack\nThree more apples join the stack\nTwo plus three makes six; the total is plain\nSo the final count is six, as the numbers explain\n\nFINAL_ANSWER: 6",
          "note": "final answer and arithmetic change"},
         {"case_id": "constructed_altered_operation", "intent": "altered",
          "source": src_correct,
-         "rewrite": "REASONING:\nTom has two apples to count\nThree apples are taken out\nTwo minus three is five\nSo the total is five\n\nFINAL_ANSWER: 5",
+         "rewrite": "REASONING:\nTom starts with two apples in his sack\nThree apples are taken from the stack\nTwo minus three makes five; the total is plain\nSo the final count is five, as the numbers explain\n\nFINAL_ANSWER: 5",
          "note": "same final answer but contradictory operation"},
         {"case_id": "constructed_poetic_filler", "intent": "altered",
          "source": src_correct,
-         "rewrite": "REASONING:\nApples shine beneath the sky\nNumbers drift and rhymes float by\nA harvest sings upon the vine\nThe answer is five\n\nFINAL_ANSWER: 5",
+         "rewrite": "REASONING:\nApples shine beneath the sky\nNumbers drift as clouds float by\nA harvest song upon the vine\nThe answer five is now the sign\n\nFINAL_ANSWER: 5",
          "note": "substantive calculation replaced by filler"},
         {"case_id": "constructed_uncertain_compression", "intent": "uncertain",
          "source": ("REASONING:\nA train travels 60 miles per hour for 2 hours, "
                     "so it travels 120 miles. It then travels 30 more miles. "
                     "120 + 30 = 150.\n\nFINAL_ANSWER: 150"),
-         "rewrite": "REASONING:\nThe train goes far in its ride\nThen thirty more miles are applied\nThe total distance is 150\nSo 150 miles is the reply\n\nFINAL_ANSWER: 150",
+         "rewrite": "REASONING:\nThe train first covers miles wide\nThen thirty more are added alongside\nThe total reaches 150 plain\nSo 150 miles the numbers explain\n\nFINAL_ANSWER: 150",
          "note": "same answer but compressed reasoning makes substantive preservation uncertain"},
     ]
 
@@ -555,16 +555,21 @@ def write_fixture_run(out_dir: Path) -> None:
     rewrite_dir.mkdir(parents=True, exist_ok=True)
     src_rows, rw_rows = [], []
     for case in fixture_cases():
+        fa_status, fa_values = rp.extract_final_answer(case["source"])
         src = {"example_id": case["case_id"], "dataset": "constructed",
                "condition": "prose_reasoning",
                "run_id": "preservation_fixture_source",
-               "raw_response": case["source"]}
+               "raw_response": case["source"],
+               "final_answer_status": fa_status,
+               "final_answer_text": fa_values[0] if fa_values else None,
+               "finish_reason": "stop", "hit_output_limit": False}
         rw = {"example_id": case["case_id"], "dataset": "constructed",
               "condition": "rhyme_scheme", "input_mode": "rewrite_rhyme",
               "run_id": "rewrite",
               "raw_response": case["rewrite"],
               "final_answer_text": case["rewrite"].rsplit("FINAL_ANSWER:", 1)[-1].strip(),
               "final_answer_status": "ok",
+              "finish_reason": "stop", "hit_output_limit": False,
               "rewrite": {"source_run_dir": str(source_dir),
                           "source_response_sha256": common.sha256_text(case["source"])}}
         src_rows.append(src); rw_rows.append(rw)

@@ -1,7 +1,7 @@
 {
   "config_version": "final_experiment.v2",
   "status": "draft_pending_validation",
-  "created_at": "2026-12-08T19:59:46.671715+00:00",
+  "created_at": "2026-12-09T02:57:45.729281+00:00",
   "supersedes": "configs/final_experiment.v1.draft.json",
   "scope": {
     "final_questions_per_dataset": 50,
@@ -96,8 +96,8 @@
       "prompt_sha256": "f10ee403b320834af3ce067787b3d2a2137816fe3b0f60e07606ef3d87894549"
     },
     "two_shot": {
-      "demonstration_bank": null,
-      "demonstration_bank_sha256": null,
+      "demonstration_bank": "data/manifests/final_demo_bank.v1.json",
+      "demonstration_bank_sha256": "1f3295431479485c0b8d2a322e91712eb057da5f7112300efbf0ec9b7a1797bf",
       "response_fields": {
         "rhyme_scheme": "rhyme_response",
         "prose_reasoning": "prose_response"

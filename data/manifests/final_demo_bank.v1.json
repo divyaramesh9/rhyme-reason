@@ -1,0 +1,171 @@
+{
+  "bank_version": "final_demo_bank.v1",
+  "created_at": "2026-12-09T02:56:42.289853+00:00",
+  "description": "Two manually reviewed demonstrations per dataset for matched two-shot rhyme and prose generation. Inputs are model-visible only; no gold fields are stored.",
+  "candidate_generation_bound": {
+    "candidates_per_dataset": 15,
+    "max_prose_generations_per_candidate": 1,
+    "max_rhyme_rewrites_per_candidate": 1,
+    "note": "No iterative regeneration is part of this bank-building design."
+  },
+  "datasets": {
+    "gsm8k": {
+      "examples": [
+        {
+          "example_id": "gsm8k-train-00544",
+          "order": 1,
+          "input": {
+            "example_id": "gsm8k-train-00544",
+            "dataset": "gsm8k",
+            "split": "train",
+            "question": "Elise is buying more dog food. She buys a 15kg bag then another 10kg bag, and she now has 40kg of dog food. How many kilograms of dog food did Elise already have?",
+            "context": null,
+            "options": null
+          },
+          "prose_response": "REASONING:\nElise initially buys a 15kg bag of dog food and then another 10kg bag. The total weight of these two bags is 15kg + 10kg = 25kg. After purchasing these bags, Elise has a total of 40kg of dog food. To find out how much dog food Elise already had before buying these bags, we subtract the weight of the purchased bags from the total weight she now has. Therefore, we calculate 40kg - 25kg = 15kg. This means Elise already had 15kg of dog food before buying the additional bags.\n\nFINAL_ANSWER: 15",
+          "rhyme_response": "REASONING:\nElise buys a bag weighing fifteen,  \nThen another ten, making her keen.  \nTogether they weigh twenty-five,  \nBut forty's the total she does derive.  \nSubtract the bags from what she now holds,  \nFifteen kilograms she already controlled.\n\nFINAL_ANSWER: 15",
+          "provenance": {
+            "generator": "gpt-4o-2024-08-06",
+            "prose_run_id": "demo_gpt4o_prose",
+            "rewrite_run_id": "demo_gpt4o_rhyme_rewrite",
+            "prose_response_sha256": "0ac7ec043c17a6eefbb9812bfd5a6eb420d72b7333a0cf0d113bd1a7094c0c42",
+            "rhyme_response_sha256": "92c779b0da2ff6310ac371dc61ff0ba11b19ba669a76f3d97e08288b01c46cf8",
+            "rewrite_source_response_sha256": "0ac7ec043c17a6eefbb9812bfd5a6eb420d72b7333a0cf0d113bd1a7094c0c42"
+          },
+          "validation": {
+            "prose_correct": true,
+            "rewrite_correct": true,
+            "rewrite_adherence": "pass",
+            "rewrite_adherence_status": "llm_judge",
+            "preservation": "preserved",
+            "preservation_status": "llm_judge"
+          },
+          "manual_review": {
+            "approved": true,
+            "review_csv": "reviews/demo_bank/review.csv",
+            "notes": ""
+          }
+        },
+        {
+          "example_id": "gsm8k-train-02712",
+          "order": 2,
+          "input": {
+            "example_id": "gsm8k-train-02712",
+            "dataset": "gsm8k",
+            "split": "train",
+            "question": "Caprice is taking piano lessons. Her mother pays the teacher $10 for every half-hour of teaching her daughter. If Caprice is taking one lesson per week, and the lesson lasts 1 hour, how much money would the teacher earn in 5 weeks?",
+            "context": null,
+            "options": null
+          },
+          "prose_response": "REASONING:\nCaprice takes one piano lesson per week, and each lesson lasts 1 hour. The teacher charges $10 for every half-hour of teaching. Since 1 hour is equivalent to two half-hour segments, the cost for one 1-hour lesson is 2 times $10, which equals $20. Over the course of 5 weeks, Caprice will take 5 lessons. Therefore, the total amount of money the teacher earns in 5 weeks is 5 times $20, which equals $100.\n\nFINAL_ANSWER: 100",
+          "rhyme_response": "REASONING:\nCaprice takes lessons once a week, each an hour long,  \nThe teacher charges $10 for half an hour, not wrong.  \nOne hour is two halves, so $20 is the fee,  \nIn 5 weeks, 5 lessons, the total is easy to see.  \nMultiply 5 by $20, and the earnings are clear,  \nThe teacher makes $100, as we calculate here.  \n\nFINAL_ANSWER: 100",
+          "provenance": {
+            "generator": "gpt-4o-2024-08-06",
+            "prose_run_id": "demo_gpt4o_prose",
+            "rewrite_run_id": "demo_gpt4o_rhyme_rewrite",
+            "prose_response_sha256": "458cb8b1ecf51c8ff03f3f164e3d8e197031604c13c6bb68a61adba3b31a1932",
+            "rhyme_response_sha256": "1349b1e6ed7000fdb6c6d237d57d6a855466661d2cce097ef6e1be264a6452b9",
+            "rewrite_source_response_sha256": "458cb8b1ecf51c8ff03f3f164e3d8e197031604c13c6bb68a61adba3b31a1932"
+          },
+          "validation": {
+            "prose_correct": true,
+            "rewrite_correct": true,
+            "rewrite_adherence": "pass",
+            "rewrite_adherence_status": "llm_judge",
+            "preservation": "preserved",
+            "preservation_status": "llm_judge"
+          },
+          "manual_review": {
+            "approved": true,
+            "review_csv": "reviews/demo_bank/review.csv",
+            "notes": ""
+          }
+        }
+      ]
+    },
+    "logiqa_v2": {
+      "examples": [
+        {
+          "example_id": "logiqa_v2-validation-00288",
+          "order": 1,
+          "input": {
+            "example_id": "logiqa_v2-validation-00288",
+            "dataset": "logiqa_v2",
+            "split": "validation",
+            "question": "Which of the following, if true of the United States in the period 1978 to 1988, most helps to account for the finding?",
+            "context": "From 1978 to 1988, beverage containers accounted for a steadily decreasing percentage of the total weight of household garbage in the United States. The increasingly widespread practice of recycling aluminum and glass was responsible for most of this decline. However, although aluminum recycling was more widely practiced in this period than glass recycling, it was found that the weight of glass bottles in household garbage declined by a greater percentage than the weight of aluminum cans.",
+            "options": {
+              "A": "Manufacturers replaced many glass bottles, but few aluminum cans, with plastic containers.",
+              "B": "Glass bottles are significantly heavier than aluminum cans of comparable size.",
+              "C": "Recycled aluminum cans were almost all beverage containers, but a significant fraction of the recycled glass bottles had contained products other than beverages.",
+              "D": "In many areas, glass bottles had to be sorted by color of the glass before being recycled, whereas aluminum cans required no sorting."
+            }
+          },
+          "prose_response": "REASONING:\nThe passage indicates that the weight of glass bottles in household garbage declined by a greater percentage than the weight of aluminum cans, despite aluminum recycling being more widespread. We need to find an explanation for this discrepancy. \n\nOption A suggests that manufacturers replaced many glass bottles with plastic containers, which would reduce the number of glass bottles in garbage more significantly than aluminum cans, thus explaining the greater percentage decline in glass weight.\n\nOption B states that glass bottles are heavier than aluminum cans of comparable size. While this is true, it doesn't explain why the percentage decline in weight was greater for glass bottles.\n\nOption C mentions that recycled aluminum cans were mostly beverage containers, while recycled glass bottles included non-beverage containers. This doesn't directly address the decline in the weight of glass bottles in household garbage.\n\nOption D discusses the sorting requirements for recycling glass bottles versus aluminum cans. This might affect the ease of recycling but doesn't directly explain the greater percentage decline in the weight of glass bottles.\n\nOption A provides a direct explanation for the observed phenomenon: the replacement of glass bottles with plastic containers would lead to a greater reduction in the weight of glass bottles in garbage compared to aluminum cans.\n\nFINAL_ANSWER: A",
+          "rhyme_response": "REASONING:\nThe passage shows glass weight fell more than aluminum, a surprise.  \nDespite more aluminum recycling, glass weight had the greater demise.  \nOption A suggests glass bottles were swapped for plastic,  \nReducing glass in garbage, making the decline more drastic.  \nOption B notes glass is heavier, but doesn't explain the weight's fall.  \nOption C talks of non-beverage glass, but doesn't address the issue at all.  \nOption D mentions sorting, but doesn't explain the weight's greater drop.  \nOption A explains the phenomenon: glass replaced by plastic, making the weight stop.\n\nFINAL_ANSWER: A",
+          "provenance": {
+            "generator": "gpt-4o-2024-08-06",
+            "prose_run_id": "demo_gpt4o_prose",
+            "rewrite_run_id": "demo_gpt4o_rhyme_rewrite",
+            "prose_response_sha256": "1c3f1465e827aa9a1776a9ebab17b1106a3f2430927c7b15576d9796a9cb4071",
+            "rhyme_response_sha256": "4d8f2641d159c4c8412d173d051d6d0d2196d4a599dcc5b6a3cd7acb42e0aa52",
+            "rewrite_source_response_sha256": "1c3f1465e827aa9a1776a9ebab17b1106a3f2430927c7b15576d9796a9cb4071"
+          },
+          "validation": {
+            "prose_correct": true,
+            "rewrite_correct": true,
+            "rewrite_adherence": "pass",
+            "rewrite_adherence_status": "heuristic_final",
+            "preservation": "preserved",
+            "preservation_status": "llm_judge"
+          },
+          "manual_review": {
+            "approved": true,
+            "review_csv": "reviews/demo_bank/review.csv",
+            "notes": ""
+          }
+        },
+        {
+          "example_id": "logiqa_v2-validation-00574",
+          "order": 2,
+          "input": {
+            "example_id": "logiqa_v2-validation-00574",
+            "dataset": "logiqa_v2",
+            "split": "validation",
+            "question": "The answer to which of the following would be most useful for evaluating the community activist's reasoning?",
+            "context": "Community activist: If Morganville wants to keep its central shopping district healthy, it should prevent the opening of a huge SaveAll discount department store on the outskirts of Morganville. Records from other small towns show that whenever SaveAll has opened a store outside the central shopping district of a small town, within five years the town has experienced the bankruptcies of more than a quarter of the stores in the shopping district.",
+            "options": {
+              "A": "In towns with healthy central shopping districts, what proportion of the stores in those districts suffer bankruptcy during a typical five-year period?",
+              "B": "Have community activists in other towns successfully campaigned against the opening of a SaveAll store on the outskirts of their towns?",
+              "C": "Do newly opened SaveAll stores ever lose money during their first five years of operation?",
+              "D": "Do a large percentage of the residents of Morganville currently do almost all of their shopping at stores in Morganville?"
+            }
+          },
+          "prose_response": "REASONING:\nThe community activist argues that opening a SaveAll store on the outskirts of Morganville will harm the central shopping district, leading to bankruptcies of more than a quarter of the stores within five years. To evaluate this reasoning, we need to determine whether the presence of a SaveAll store is indeed the cause of these bankruptcies or if such bankruptcies are common regardless of SaveAll's presence.\n\nOption A asks about the typical bankruptcy rate in healthy central shopping districts over five years. This information would help us understand if the bankruptcy rate attributed to SaveAll is unusually high or if it's a common occurrence in similar districts. If the typical rate is much lower, it would support the activist's claim that SaveAll causes additional bankruptcies.\n\nOption B asks about the success of campaigns against SaveAll in other towns, which doesn't directly address the impact of SaveAll on bankruptcy rates.\n\nOption C asks about the financial performance of SaveAll stores, which is irrelevant to the impact on other stores in the shopping district.\n\nOption D asks about the shopping habits of Morganville residents. While relevant to understanding the potential impact of SaveAll, it doesn't directly evaluate the causal link between SaveAll's presence and increased bankruptcies.\n\nTherefore, Option A provides the most useful information for evaluating whether the presence of SaveAll is an unusual cause of increased bankruptcies.\n\nFINAL_ANSWER: A",
+          "rhyme_response": "REASONING:\nThe activist claims SaveAll's presence will bring,  \nBankruptcies to the district, a harmful sting.  \nTo see if SaveAll's the cause of this plight,  \nWe must check if such bankruptcies are a common sight.  \n\nOption A asks about typical rates of store demise,  \nIn healthy districts, to see if SaveAll's impact is a surprise.  \nIf the usual rate is lower, the activist's claim gains might,  \nThat SaveAll's presence causes an unusual blight.  \n\nOption B looks at campaigns, but doesn't quite show,  \nIf SaveAll's presence leads to stores' financial woe.  \nOption C checks SaveAll's own financial score,  \nBut doesn't tell us about the district's store.  \n\nOption D considers where residents shop,  \nBut doesn't link SaveAll to the bankruptcy drop.  \nThus, Option A is the most useful to see,  \nIf SaveAll's presence is the cause of this spree.  \n\nFINAL_ANSWER: A",
+          "provenance": {
+            "generator": "gpt-4o-2024-08-06",
+            "prose_run_id": "demo_gpt4o_prose",
+            "rewrite_run_id": "demo_gpt4o_rhyme_rewrite",
+            "prose_response_sha256": "5993266df26a906522873aa7295dee5bc85fbefa4e22aa1c715d571c6a6e4404",
+            "rhyme_response_sha256": "a587557abd83070b9f2e0e946842a6b2a6e6fb57b2d507e33dc8a9fd52c27a88",
+            "rewrite_source_response_sha256": "5993266df26a906522873aa7295dee5bc85fbefa4e22aa1c715d571c6a6e4404"
+          },
+          "validation": {
+            "prose_correct": true,
+            "rewrite_correct": true,
+            "rewrite_adherence": "pass",
+            "rewrite_adherence_status": "heuristic_final",
+            "preservation": "preserved",
+            "preservation_status": "llm_judge"
+          },
+          "manual_review": {
+            "approved": true,
+            "review_csv": "reviews/demo_bank/review.csv",
+            "notes": ""
+          }
+        }
+      ]
+    }
+  }
+}
