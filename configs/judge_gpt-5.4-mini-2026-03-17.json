@@ -1,0 +1,21 @@
+{
+  "backend": "openai",
+  "role": "adherence_judge",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "max_output_tokens": 16384,
+  "response_format": {"type": "json_object"},
+  "pricing": {
+    "input_usd_per_1m": 0.75,
+    "output_usd_per_1m": 4.50,
+    "currency": "USD",
+    "source": "https://developers.openai.com/api/docs/pricing",
+    "verified_utc": "2026-12-11",
+    "note": "gpt-5.4-mini list price as of 2026-12-11."
+  },
+  "status": {
+    "access_verified": false,
+    "verify_with": "python3 scripts/check_openai_access.py --model-config configs/judge_gpt-5.4-mini-2026-03-17.json",
+    "note": "Replacement judge added 2026-12-11 after OpenAI deprecated gpt-5-mini-2025-08-07 mid-evaluation. Chat-completions support for this snapshot must be confirmed on the user's account before judging (the check is free and generates nothing). gpt-5.4-mini is a reasoning-family model: temperature is intentionally NOT sent (the API rejects non-default sampling params on this family). Deliberately a DIFFERENT family from all three generators (Qwen, Llama, GPT-4o) to limit same-family judge bias."
+  },
+  "notes": "Judge for the automated adherence evaluator. Pinned dated snapshot, separate from the three generating models. Used only for items still unresolved when gpt-5-mini-2025-08-07 was deprecated; all earlier verdicts remain recorded under the original judge model in their eval_key. The judge receives device rule + rubric + reasoning text (+ optional mechanical evidence) and returns a structured JSON verdict. Do not raise max_output_tokens casually: judge output is a compact JSON object; a 'length' finish_reason is treated as judge_output_truncated, not a verdict."
+}
