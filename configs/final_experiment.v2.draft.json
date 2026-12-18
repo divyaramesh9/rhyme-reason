@@ -1,6 +1,6 @@
 {
   "config_version": "final_experiment.v2",
-  "status": "draft_pending_validation",
+  "status": "superseded_by_execution_not_frozen",
   "created_at": "2026-12-09T02:57:45.729281+00:00",
   "supersedes": "configs/final_experiment.v1.draft.json",
   "scope": {
@@ -147,12 +147,13 @@
   "freeze_dependencies": {
     "satisfied": [
       "explicit alliteration evaluator/prompt decision (letter-primary retained)",
-      "explicit budget sub-cap approval ($8 judging within $20 total)"
+      "explicit budget sub-cap approval recorded in configs/budget.json"
     ],
     "pending": [
       "validated manually reviewed demonstration bank",
       "bounded smoke checkpoint inspected",
       "no pending implementation changes affecting prompts/evaluators"
     ]
-  }
+  },
+  "post_execution_note": "This draft records the pre-execution focused plan. The experiment ran, including a post-hoc corrected-meter re-run and a replacement-judge phase; no formal final_experiment.v2.frozen.json was produced. The meter prompt hash below is the original v1 template; prompts/meter.txt now contains the corrected template and prompts/meter_v1.txt preserves the original. The final judging sub-cap is recorded in configs/budget.json ($12); the $8 value below was the 2026-12-08 handoff approval. See docs/methods_and_experiments.md."
 }

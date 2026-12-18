@@ -1,178 +1,155 @@
 # Poetic Constraints on LLM Reasoning
 
-A study of how poetic constraints on an LLM's *visible* reasoning affect
-answer accuracy. Two benchmarks are prepared locally; responses are
-generated under poetic and control conditions, adherence is judged
-manually, and accuracy is compared on held-out questions.
+A completed study of how poetic constraints on an LLM's **visible**
+reasoning affect answer accuracy on GSM8K and LogiQA v2. The repository
+contains the data-preparation, generation, scoring, adherence-evaluation,
+analysis, and regression-test code used for the final experiment.
 
-| Dataset | Task | Source |
-|---|---|---|
-| **GSM8K** | grade-school math word problems | [openai/grade-school-math](https://github.com/openai/grade-school-math) |
-| **LogiQA v2** | logical multiple-choice reading comprehension | [csitfun/LogiQA2.0](https://github.com/csitfun/LogiQA2.0) |
+The public, self-contained methods/results summary is
+[`docs/methods_and_experiments.md`](docs/methods_and_experiments.md).
+Raw model outputs and generated reports are intentionally not tracked.
+
+## Results at a glance
+
+On 100 held-out test questions (50 per dataset, identical across models):
+
+- Fixed-phrase devices were the easiest to follow. Anaphora reached 96–100%
+  adherence in every model × dataset cell; epistrophe was near-ceiling except
+  on LogiQA for the smaller local models.
+- Form/sound constraints hurt the local models most on GSM8K. Relative to
+  prose reasoning, Qwen fell from 96% accuracy to 10% under alliteration and
+  26% under rhyme or corrected meter; Llama fell from 80% to 54%, 76%, and
+  30%, respectively. GPT-4o was much more robust.
+- Four of 30 poetry-vs-prose paired McNemar comparisons remained significant
+  after Holm correction, all negative GSM8K effects: Qwen alliteration,
+  Qwen rhyme, Qwen meter, and Llama meter.
+- Joint success (correct **and** adherent) was the bottleneck: meter had no
+  joint successes for Llama/Qwen, while rhyme and alliteration were low on
+  the local models.
+- A post-hoc prose→rhyme rewrite substantially improved Qwen GSM8K accuracy
+  over direct rhyme generation (+64 percentage points), while matched
+  two-shot demonstrations had mixed effects.
+- The original meter prompt was corrected and re-run. Main analyses use the
+  corrected prompt; original rows are retained only as the supplementary
+  `meter_v1` comparison.
+
+## Study design
+
+| dataset | task | splits used | license |
+|---|---|---|---|
+| GSM8K (`openai/grade-school-math`) | grade-school math word problems | train / test | MIT |
+| LogiQA v2 (`csitfun/LogiQA2.0`) | multiple-choice logical reading comprehension | train / validation / test | CC BY-NC-SA 4.0 |
+
+| model | backend | decoding | output cap |
+|---|---|---|---:|
+| Qwen2.5-7B-Instruct-4bit (pinned revision) | MLX local | greedy | 1,024 tokens |
+| Llama-3.1-8B-Instruct-4bit (pinned revision) | MLX local | greedy | 1,024 tokens |
+| GPT-4o `gpt-4o-2024-08-06` | OpenAI API | `temperature=0` | 1,024 tokens |
+
+Final conditions: `answer_only`, `prose_reasoning`, `line_breaks`,
+`anaphora`, `epistrophe`, `alliteration`, `rhyme_scheme`, and `meter`.
+The five devices were selected from an eight-device screening study.
+`prompts/meter_v1.txt` preserves the original meter prompt used before the
+post-hoc prompt correction.
+
+| phase | workload |
+|---|---:|
+| zero-shot main study | 2,400 generations |
+| corrected-meter re-run | 300 generations |
+| post-hoc prose→rhyme rewrite | 300 cells (295 generated; 5 blocked sources) |
+| matched two-shot rhyme/prose extension | 600 generations |
 
 ## Documentation
 
 | file | contents |
 |---|---|
-| `docs/data_prep.md` | dataset schemas, splits, pilot manifests, validation, licensing, caveats |
-| `docs/conditions.md` | device rules, grouping requirements, known overlaps |
-| `docs/two_stage_design.md` | full screening → review → freeze → evaluation methodology |
+| `docs/methods_and_experiments.md` | authoritative public summary of methods, experiments, findings, and limitations |
+| `docs/data_prep.md` | dataset schemas, pinned sources, validation, licensing, and caveats |
+| `docs/conditions.md` | device rules, grouping requirements, and known overlaps |
+| `docs/adherence_rubric.md` | deterministic/judged adherence rules and routing policy |
+| `docs/two_stage_design.md` | historical screening → freeze → evaluation methodology |
+| `docs/final_execution_plan.md` | execution runbook and post-execution status notes |
+| `docs/final_experiment_preparation.md` | superseded planning handoff, retained for provenance |
 | `docs/blank_line_audit.md` | whitespace-preservation audit of the response path |
-| `docs/adherence_rubric.md` | operational rubric for automated adherence evaluation (5 frozen devices) |
 
-## Environments
+## Setup
 
 Requires Python 3.10+.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-python3 -m venv .venv-mlx && .venv-mlx/bin/pip install -r requirements-generation.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
-- `.venv` — stdlib tools + tests only (offline scripts run under plain
-  `python3` too, as they are stdlib-only).
-- `.venv-mlx` — generation: `mlx-lm` (Apple silicon) + `openai`.
-
-## Data preparation
+For local generation on Apple silicon, create a separate environment:
 
 ```bash
-python3 scripts/prepare_data.py --download   # once; re-verify + prepare later without the flag
-python3 -m pytest tests/ -v                  # tests
+python3 -m venv .venv-mlx
+.venv-mlx/bin/pip install -r requirements-generation.txt
 ```
 
-Standardized `*.inputs.jsonl` / `*.answers.jsonl` per split under
-`data/processed/`; pilot manifests under `data/manifests/`. Details:
-`docs/data_prep.md`.
+`.venv` covers the stdlib pipeline, tests, and offline evaluators.
+`.venv-mlx` adds `mlx-lm`, model-loading dependencies, and the OpenAI SDK.
 
-## Generating responses
-
-One command for all backends and stages:
+## Reproduce the data
 
 ```bash
+python3 scripts/prepare_data.py --download
+python3 -m pytest tests/ -q
+```
+
+Raw downloads are checksum-verified against
+`data/manifests/sources.json` and written to `data/processed/` locally.
+Tracked stage manifests are ID/hash artifacts rather than raw dataset dumps;
+the small demonstration bank contains the validated demonstration text needed
+to reconstruct few-shot prompts.
+
+## Core commands
+
+```bash
+# Generate one run (paid OpenAI calls require OPENAI_API_KEY in the environment)
 .venv-mlx/bin/python scripts/run_generation.py \
-    --manifest data/manifests/screening4.json \
-    --conditions answer_only prose_reasoning \
-    --model-config configs/model_qwen2.5-7b-instruct-4bit.json \
-    --output-dir outputs/<run_name> --stage <stage>
-```
+  --manifest data/manifests/final_eval_n50_seed20261204.json \
+  --conditions answer_only prose_reasoning line_breaks anaphora epistrophe alliteration rhyme_scheme meter \
+  --model-config configs/model_qwen2.5-7b-instruct-4bit.json \
+  --output-dir outputs/<run_name> --stage evaluation --max-new-tokens 1024
 
-Key flags: `--dry-run` (render prompts + counts, no model/network/writes),
-`--limit-per-dataset N`, `--stage screening|controls|evaluation`,
-`--max-new-tokens 1024` (default cap, identical for all models),
-`--budget-config` for paid runs.
-
-- Prompts: `prompts/system.txt` + `prompts/<condition>.txt`, rendered through
-  the model's chat template (local) or as API messages (OpenAI).
-- Each completed response is appended to `<output-dir>/responses.jsonl`
-  immediately; failures go to `failures.jsonl`.
-- **Resume**: rerun the same command — completed (example, condition) pairs
-  are skipped. Changed model/prompts/manifest/settings → use a new
-  `--output-dir`; resuming incompatible output is refused.
-
-## Conditions
-
-Controls: `answer_only`, `prose_reasoning`, `line_breaks`.
-Poetic devices (reasoning only): `rhyme_scheme`, `syllable_counts`,
-`alliteration`, `anaphora`, `epistrophe`, `meter`, `couplets`,
-`stanza_structures`. Rules and overlaps: `docs/conditions.md`.
-
-## Scoring
-
-```bash
+# Score strict FINAL_ANSWER correctness
 python3 scripts/score_answers.py --run-dir outputs/<run_name>
+
+# Deterministic adherence checks, status, and paid LLM judging
+python3 scripts/eval_adherence.py run --run-dirs outputs/<run_name>
+python3 scripts/eval_adherence.py status --run-dirs outputs/<run_name>
+python3 scripts/eval_adherence.py judge-preview --run-dirs outputs/<run_name>
+python3 scripts/eval_adherence.py judge-run --run-dirs outputs/<run_name>
+
+# Build the final tables/figures after the run directories exist
+.venv-mlx/bin/python scripts/final_report.py --out-dir reports/final
 ```
 
-Strict `FINAL_ANSWER:` parsing; missing/malformed/ambiguous finals and
-generation failures stay in the denominator. Writes `<run-dir>/scores.json`.
+`run_generation.py` supports `--dry-run`, resume-compatible reruns,
+`--input-mode rewrite_rhyme`, and `--input-mode two_shot`. OpenAI calls are
+ledger-guarded by `configs/budget.json`; the ledger tracks only this
+pipeline, not the account balance.
 
-## Records, exports, inspection
+## Repository and artifact policy
 
-Each response record keeps `raw_response` verbatim and `reasoning_text` as a
-literal slice between `REASONING:`/`FINAL_ANSWER:` (whitespace preserved),
-plus `stage`, `messages`, model/provider/token/finish metadata. Full field
-list: `docs/two_stage_design.md`.
+These local/generated directories are intentionally ignored:
 
-```bash
-python3 scripts/export_responses.py --run-dir <run> --export-root exports   # one .txt per response
-python3 scripts/inspect_response.py --run-dir <run> --scan                  # blank-line audit
-python3 scripts/inspect_response.py --run-dir <run> --example-id <id> --condition <c>
-python3 scripts/extract_reasoning.py --run-dir <run>   # non-destructive backfill of old records
+```text
+data/raw/ data/processed/ outputs/ exports/ reviews/ reports/ appendices/
 ```
 
-## Two-stage study
+They may contain raw benchmark data, model responses, review sheets, spending
+ledger entries, generated figures, or other large/reproducible artifacts.
+The tracked repository preserves the code, prompts, configs, manifests,
+rubrics, tests, and public results summary needed to audit or rerun the
+study. `OPENAI_API_KEY` is read only from the environment and must never be
+committed.
 
-Full methodology: `docs/two_stage_design.md`.
+## License and notices
 
-**Stage 1 — screening.** `data/manifests/screening4.json` = 4 questions
-(`gsm8k-train-00204`, `gsm8k-train-00244`, `logiqa_v2-validation-00051`,
-`logiqa_v2-validation-00061`) × 8 devices × 3 models = **96 responses**
-(+36 controls). A feasibility screen, not a population estimate.
-
-**Stage 2 — evaluation.** Manually label adherence, freeze a retained
-device set, then compare accuracy on a content-disjoint test manifest.
-
-| model | config | backend |
-|---|---|---|
-| Qwen2.5-7B-Instruct-4bit (pinned) | `configs/model_qwen2.5-7b-instruct-4bit.json` | `mlx_local` |
-| Llama-3.1-8B-Instruct-4bit (pinned) | `configs/model_llama-3.1-8b-instruct-4bit.json` | `mlx_local` |
-| GPT-4o `gpt-4o-2024-08-06` | `configs/model_gpt-4o-2024-08-06.json` | `openai` |
-
-Workflow commands (all offline unless noted):
-
-```bash
-python3 scripts/check_local_setup.py --model-config configs/model_llama-3.1-8b-instruct-4bit.json
-python3 scripts/check_openai_access.py --model-config configs/model_gpt-4o-2024-08-06.json
-python3 scripts/estimate_cost.py --manifest <m> --conditions ... --model-config <gpt4o config>
-python3 scripts/prepare_review.py --run-dirs <runs...> --out-dir reviews/<name>
-python3 scripts/import_review.py --csv reviews/<name>/review.csv
-python3 scripts/plot_review.py --summary reviews/<name>/review.summary.json  # needs matplotlib
-python3 scripts/freeze_selection.py freeze        # after editing configs/device_selection.json
-python3 scripts/build_eval_manifest.py --size-per-dataset N
-python3 scripts/compare_accuracy.py --run-dirs <eval runs...>
-```
-
-OpenAI spending is ledger-guarded (`outputs/openai_ledger.jsonl`):
-$5 preliminary cap, $20 total cap, conservative reservation before each
-request. Inspect with `python3 scripts/budget.py --report`.
-
-## Development pilot + automated adherence
-
-After the five-device freeze, a matched **development pilot**
-(`configs/dev_pilot.json`, manifest `data/manifests/dev_pilot.json`:
-8 questions/dataset = 16 questions × 8 conditions × 3 models = **384
-responses**, 240 of them poetic) supports a modular adherence evaluator
-(`scripts/adherence.py`, versioned): deterministic checks for
-anaphora/epistrophe/alliteration, phonetic-evidence checks for rhyme
-(optional CMUdict lexicon — never auto-downloaded), and an LLM judge
-(`scripts/judge_client.py` + `judge/` templates + `configs/judge_*.json`)
-for what code cannot resolve. Adherence is evaluated independently of
-answer correctness; judge inputs never contain model identity, gold
-answers, correctness, or human labels. Rubric + open questions:
-`docs/adherence_rubric.md`.
-
-```bash
-python3 scripts/build_dev_pilot.py                       # build manifest (deterministic, test-disjoint)
-python3 scripts/build_dev_pilot.py --check               # re-verify counts + frozen-selection match
-python3 scripts/eval_adherence.py run --run-dirs <runs...>            # deterministic evals (offline)
-python3 scripts/eval_adherence.py status --run-dirs <runs...>
-python3 scripts/eval_adherence.py judge-preview --run-dirs <runs...>  # judge inputs + cost, nothing sent
-python3 scripts/eval_adherence.py judge-run --run-dirs <runs...>      # PAID judging (you execute)
-python3 scripts/validate_evaluator.py --csv reviews/screening/review.csv --run-dirs <runs...>
-python3 scripts/audit_pack.py build --run-dirs <pilot runs...> --out reviews/pilot_audit
-python3 scripts/audit_pack.py import --pack reviews/pilot_audit --csv <your labels>
-python3 scripts/pilot_report.py --run-dirs <pilot runs...> --out reports/pilot_report.md
-```
-
-## Layout
-
-```
-configs/            # model configs, budget.json, device_selection.json
-prompts/            # system.txt + one template per condition
-scripts/            # all pipeline commands (stdlib unless noted)
-data/manifests/     # pilot.json, pilot_disjoint.json, screening4.json, sources.json
-data/processed/     # standardized inputs/answers (gitignored)
-outputs/            # run dirs + openai_ledger.jsonl (gitignored)
-exports/, reviews/  # readable exports, manual review packs (gitignored)
-docs/               # methodology and stage detail
-tests/              # hardware-independent tests
-```
+Repository code is released under the MIT License; see [`LICENSE`](LICENSE).
+Third-party dataset/model licenses and required notices are documented in
+[`NOTICE`](NOTICE) and `docs/data_prep.md`. LogiQA v2 is CC BY-NC-SA 4.0, so
+reuse of its content is restricted accordingly.

@@ -1,8 +1,24 @@
 # Final execution plan and handoff
 
-Date: 2026-12-08. Status: **implementation prepared, not frozen**. No final
-held-out generation or final judging has been launched. This document is the
-single execution handoff required for the focused final design.
+Date: 2026-12-08. Status: **historical runbook — execution now complete**.
+When written, implementation was prepared but not frozen and no final
+held-out generation/judging had launched. The runbook is retained because it
+documents the intended workflow and safeguards; `docs/methods_and_experiments.md`
+is the authoritative public summary of what actually ran.
+
+Post-execution deviations/corrections to keep in mind while reading:
+
+- the corrected meter prompt was re-run (`outputs/final_meterv2_*`) and the
+  original meter rows are analyzed as `meter_v1` only;
+- the replacement judge `gpt-5.4-mini-2026-03-17` covered unresolved records
+  and the deliberate meter-version rejudge after the primary judge snapshot
+  was deprecated;
+- `configs/budget.json` ends with a $12 judging sub-cap within the unchanged
+  $20 total cap (the $8 value below was the 2026-12-08 handoff cap);
+- no formal `configs/final_experiment.v2.frozen.json` was produced, so
+  `configs/final_experiment.v2.draft.json` remains a planning artifact;
+- generated `outputs/`, `reports/`, `reviews/`, and `appendices/` are not
+  tracked in the public repository.
 
 ## 1. Final matrix and frozen direction
 
@@ -16,6 +32,9 @@ The same questions are used across models and matched conditions.
 | two-shot rhyme | 2 shared rhymed demonstrations + fresh question | 300 |
 | two-shot prose control | same 2 demonstration questions with original prose solutions + fresh question | 300 |
 | **planned final total** | excluding demonstration construction and judging | **≤3,300** |
+
+Actual execution later added the 300-cell corrected-meter re-run, producing
+3,600 tidy response rows in the final report.
 
 Repeated sampling, combined constraints, new constraints, and alliteration/meter
 rewriting or few-shot extensions are excluded. The output cap remains **1,024
@@ -53,16 +72,17 @@ Complete:
 - analysis pipeline: `scripts/analyze_final.py`;
 - smoke checkpoint: `scripts/smoke_check.py`;
 - completeness checker: `scripts/final_completeness.py`;
-- 141 offline tests pass (`python3 -m pytest tests/ -q`).
+- the hardware-independent offline test suite passes (`python3 -m pytest tests/ -q`).
 
-Not complete / not yet validated:
+State at the 2026-12-08 handoff:
 
 - alliteration policy decision is now recorded: letter-primary evaluator and letter-worded prompt remain frozen;
 - demonstration bank is built and validated: `data/manifests/final_demo_bank.v1.json`, sha256 `1f3295431479485c0b8d2a322e91712eb057da5f7112300efbf0ec9b7a1797bf`;
-- no real rewrite or two-shot generation has been run;
-- preservation judging has not been validated on development examples;
-- final config is still draft: `configs/final_experiment.v2.draft.json`;
-- judging sub-cap is approved and updated to **$8.00** within the unchanged $20 total cap.
+- at this handoff, no real rewrite or two-shot generation had been run;
+- preservation judging had not been validated on development examples;
+- the final config was still draft: `configs/final_experiment.v2.draft.json`;
+- the judging sub-cap was approved at **$8.00** within the unchanged $20
+  total cap (later recorded as $12 in `configs/budget.json`).
 
 ## 3. Budget and runtime feasibility
 
@@ -116,16 +136,16 @@ routed response and exclude demonstration validation and retry allowance. The
 alliteration routing rate reflects the **current letter-primary implementation**,
 not the clarified phonetic policy.
 
-### Budget decision needed
+### Budget decision recorded at handoff
 
 Current ledger after completed demonstration construction: committed
 **$1.1756**, open **$0.0000**. Demonstration generation/adherence/preservation
 cost about **$0.2382**, within the bounded validation allowance. Existing judging
-committed includes both pilot judging and demonstration judging. You approved a revised cumulative judging sub-cap of
-**$8.00** within the unchanged $20 total cap on 2026-12-08, and
-`configs/budget.json` now reflects that cap. About $7.37 remains for future
-judging after the $0.63 already committed, covering expected judging plus some
-validation/retry headroom. Caps are limits, not targets.
+committed includes both pilot judging and demonstration judging. A revised cumulative judging sub-cap of **$8.00** was approved within the
+unchanged $20 total cap on 2026-12-08. The tracked config was later raised
+to **$12.00** for the final judging work; caps are limits, not targets. The
+ledger measures only this repository's pipeline, not the account's real
+remaining balance.
 
 The 50-question-per-dataset design fits expected cost/runtime with reasonable
 headroom, so preparation continues at that scope. The 25-question fallback is
@@ -732,8 +752,11 @@ as a quantitative validation.
   Pending work must be reported, not silently dropped or evaluated with a cheaper
   substitute.
 
-## 10. Pending decisions before freeze
+## 10. Post-execution status of the pre-freeze checklist
 
-1. Build and manually approve the demonstration bank.
-2. Run and inspect the bounded smoke checkpoint.
-3. Freeze hashes/settings in a final config after those steps.
+1. The demonstration bank was built and manually approved.
+2. The bounded smoke checkpoint was run and inspected.
+3. A formal `configs/final_experiment.v2.frozen.json` was **not** produced;
+   the draft config plus run configs/report provenance are the execution
+   record. Any future rerun should perform a new explicit freeze before
+   generation.

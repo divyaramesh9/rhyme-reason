@@ -1446,11 +1446,13 @@ def write_report(path, checks, mcn, trans, adh, joint, rw_summary, did, meta,
                      f"{t['mean_tokens_v1']} -> {t['mean_tokens_v2']}")
     L.append("\n## Judge provenance\n")
     L.append(f"- Primary adherence judge: `{PRIMARY_JUDGE}`; replacement judge "
-             f"`{REPLACEMENT_JUDGE}` was used only for previously unresolved "
-             "records (`judge_skipped_too_long` / truncated judge output). "
-             "See `judge_provenance` table for per-run record counts. "
-             "No records were rejudged that already had a resolved verdict, "
-             "so no inter-judge agreement is claimed.")
+             f"`{REPLACEMENT_JUDGE}` was initially used only for previously "
+             "unresolved records (`judge_skipped_too_long` / truncated judge "
+             "output). Separately, both meter prompt versions were deliberately "
+             "judged under the replacement judge with the unchanged meter "
+             "rubric for the meter-version comparison; that is the only "
+             "resolved-record rejudge. See `judge_provenance` for per-run "
+             "counts; no broad inter-judge agreement is claimed.")
     L.append("\n## Rewrite interpretation\n")
     L.append("- Rewriting receives an existing prose solution plus an extra "
              "generation stage, so it is not a like-for-like compute or "
@@ -1486,8 +1488,8 @@ def write_report(path, checks, mcn, trans, adh, joint, rw_summary, did, meta,
              "unaffected (answer scoring does not use a judge), but "
              "cross-version adherence differences should not be attributed "
              "to the prompt alone.")
-    L.append("- Unknown-adherence rows are excluded from pass-rate numerators "
-             "and denominators are kept at N=50; joint-success upper bounds "
+    L.append("- Unknown-adherence rows are never counted as pass or fail; "
+             "cell denominators are kept at N=50. Joint-success upper bounds "
              "count only correct responses with unknown adherence as "
              "potentially adherent. Blocked outputs can never become "
              "successes under any bound.")
@@ -1666,8 +1668,10 @@ def main():
                  "script_sha256": common.sha256_file(Path(__file__))},
         "inputs": {},
         "judges": {"primary": PRIMARY_JUDGE, "replacement": REPLACEMENT_JUDGE,
-                   "note": "replacement judge used only for previously "
-                           "unresolved records; no resolved verdicts rejudged"},
+                   "note": "replacement judge covered previously unresolved "
+                           "records; both meter prompt versions were also "
+                           "deliberately rejudged under it for the "
+                           "meter-version comparison"},
         "settings": {"bootstrap_draws": args.bootstrap_draws,
                      "bootstrap_seed": args.seed,
                      "wilson_z": 1.959964,

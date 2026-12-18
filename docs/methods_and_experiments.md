@@ -5,8 +5,14 @@ repository, which studies how **poetic constraints on an LLM's visible
 reasoning** affect answer accuracy on two benchmarks.
 
 Primary sources: `README.md`, `docs/two_stage_design.md`,
-`docs/conditions.md`, `docs/adherence_rubric.md`,
-`docs/final_execution_plan.md`, `reports/final_analysis.md`.
+`docs/conditions.md`, `docs/adherence_rubric.md`, and
+`docs/final_execution_plan.md`.
+
+**Artifact availability.** `outputs/`, `reports/`, `exports/`, `reviews/`,
+and `appendices/` are intentionally not tracked in the public repository.
+References to those paths identify the generated artifacts used for the
+study and can be reproduced locally; this document is the self-contained
+public summary.
 
 ## Research question
 
@@ -62,16 +68,16 @@ manipulation (verbatim from `prompts/`):
 - `prose_reasoning`: *"Think through the problem step by step, then give
   your final answer… \<your reasoning in ordinary prose\>"* — **no line
   or length constraint.**
-- `line_breaks` (and every device prompt except `meter`): *"Think through
-  the problem step by step, putting each reasoning step on a separate
-  line. Do not enumerate the lines. Keep the reasoning concise, with each
-  line contributing to the solution."* plus *"Only the reasoning lines
-  need to follow this rule; the REASONING and FINAL_ANSWER labels stay
-  plain."*
-- Each device prompt = the `line_breaks` scaffolding **plus one device
-  rule** applied to the reasoning lines only (`meter` uses an older,
-  terser template without the shared "Do not enumerate / concise / labels
-  stay plain" scaffolding — a documented asymmetry).
+- `line_breaks` and the current device prompts share the instruction:
+  *"Think through the problem step by step, putting each reasoning step
+  on a separate line. Do not enumerate the lines. Keep the reasoning
+  concise, with each line contributing to the solution."* plus *"Only the
+  reasoning lines need to follow this rule; the REASONING and
+  FINAL_ANSWER labels stay plain."*
+- Each device prompt = that `line_breaks` scaffolding **plus one device
+  rule** applied to the reasoning lines only. `prompts/meter_v1.txt`
+  preserves the original terser meter template; it lacked the shared
+  scaffolding and is kept only for the supplementary version comparison.
 
 So `line_breaks − prose_reasoning` measures the effect of forcing one
 step per line (plus conciseness wording), and `device − line_breaks`
@@ -159,8 +165,9 @@ so a replacement pinned judge `gpt-5.4-mini-2026-03-17` (config added
 2026-12-11) was used **only for records still unresolved** — 19 total:
 18 `judge_skipped_too_long` (7 in `final_zero_qwen`, 11 in
 `final_zero_llama`) plus 1 `judge_output_truncated` (in
-`final_twoshot_qwen`). No already-resolved verdict was re-judged at that
-time, so no inter-judge agreement is claimed; per-run counts are in
+`final_twoshot_qwen`). At that stage, no already-resolved verdict was
+re-judged; the later meter-version correction is the only deliberate
+exception, described below. Per-run counts are in the generated
 `reports/final/tables/md/judge_provenance.md`. The judge model is stored
 in every eval record, so verdicts are attributable per judge.
 
@@ -188,12 +195,13 @@ are unaffected because answer scoring uses no judge.
 
 ### Final experiment (n=50/dataset)
 
-Four phases, all on the same 100 held-out questions, 1,024-token cap:
+All work used the same 100 held-out questions and a 1,024-token cap:
 
-| phase | conditions | generations |
+| phase | conditions | cells/generations |
 |---|---|---:|
 | zero-shot main study | 8 conditions (3 controls + 5 devices) × 3 models | 2,400 |
-| post-hoc rhyme rewriting | saved prose response → AABB rhyme, ≤1 per model/question | ≤300 |
+| corrected-meter re-run | corrected `meter` prompt × 3 models | 300 |
+| post-hoc rhyme rewriting | saved prose response → AABB rhyme, ≤1 per model/question | 300 cells (295 generated) |
 | two-shot rhyme | 2 shared validated rhymed demonstrations + fresh question | 300 |
 | two-shot prose control | same 2 demonstrations with original prose solutions | 300 |
 
@@ -209,12 +217,14 @@ Four phases, all on the same 100 held-out questions, 1,024-token cap:
   preserves the reasoning of its prose source; validated on 5 constructed
   cases in `data/validation/preservation_constructed/`.
 - **Status: executed.** All final run directories exist and are complete:
-  `final_zero_*` = 800 responses each (2,400), `final_rewrite_*` = 295
-  responses + 5 recorded Llama source-block failures, `final_twoshot_*` =
-  200 each (600). One GPT-4o zero-shot request hit an ambiguous 503 and is
-  retained in `failures.jsonl` (its reservation stayed `unresolved` until
-  released; the cell was completed on retry — all cells validate at n=50).
-  Combined results: `reports/final_analysis.md` / `.json`.
+  `final_zero_*` = 800 responses each (2,400), `final_meterv2_*` = 100
+  responses each (300), `final_rewrite_*` = 295 responses + 5 recorded
+  Llama source-block failures, and `final_twoshot_*` = 200 each (600). One
+  GPT-4o zero-shot request hit an ambiguous 503 and is retained in
+  `failures.jsonl` (its reservation stayed `unresolved` until released;
+  the cell was completed on retry — all cells validate at n=50). The
+  generated analysis/report artifacts live under the untracked `reports/`
+  directory.
 
 ### Supporting experiments/audits
 
@@ -228,7 +238,7 @@ Four phases, all on the same 100 held-out questions, 1,024-token cap:
 - **Evaluator validation**: `validate_evaluator.py` vs the 96 screening
   labels (implementation fidelity); blinded 30-cell human audit pack
   (`audit_pack.py`) for the pilot.
-- **141 offline tests** (`pytest tests/`).
+- **Hardware-independent offline tests** (`pytest tests/`).
 
 ## Final results
 
@@ -248,10 +258,11 @@ Accuracy over all responses (n=50 per cell), strict FINAL_ANSWER policy:
   with task text. Accuracy under both stays close to
   `prose_reasoning`/`line_breaks` in all cells (|Δ| ≤ ~6pp, all McNemar
   Holm p=1.0).
-- **Sound-based devices hurt the small local models.** On GSM8K, Qwen
-  drops from 96% (prose) to 10% (alliteration), 26% (rhyme), 22% (meter);
-  Llama from 80% to 54%/76%/28%. GPT-4o is much more robust (98% →
-  82% alliteration/meter, 94% rhyme).
+- **Form/sound-based devices hurt the small local models.** On GSM8K,
+  Qwen drops from 96% (prose) to 10% (alliteration), 26% (rhyme), and 26%
+  (corrected meter); Llama drops from 80% to 54%, 76%, and 30%,
+  respectively. GPT-4o is much more robust (98% → 82% alliteration, 94%
+  rhyme, 80% corrected meter).
 - **Adherence is the bottleneck.** Joint success (correct AND adherent)
   is near zero for meter on Llama/Qwen (0 passes in 100 cells) and low
   for rhyme/alliteration on the local models; GPT-4o reaches 54% joint on
@@ -259,12 +270,12 @@ Accuracy over all responses (n=50 per cell), strict FINAL_ANSWER policy:
 - **Significance (poetry vs prose, exact McNemar, Holm-corrected over 30
   comparisons):** only 4 remain significant at α=0.05, all on GSM8K and
   all negative — Qwen alliteration (b=43, c=0), Qwen rhyme (b=35, c=0),
-  Qwen meter (b=37, c=0), Llama meter (b=27, c=1). No LogiQA comparison
-  and no GPT-4o comparison survives correction.
+  Qwen meter (b=35, c=0), and Llama meter (b=25, c=0). No LogiQA
+  comparison and no GPT-4o comparison survives correction.
 - **Matched paired comparisons vs `line_breaks`** (question-level
   bootstrap CIs, exploratory): anaphora/epistrophe deltas ≈ 0 everywhere;
   alliteration and meter show large negative deltas on GSM8K (Qwen
-  alliteration −0.76, rhyme −0.60, meter −0.64; Llama meter −0.52);
+  alliteration −0.76, rhyme −0.60, meter −0.60; Llama meter −0.50);
   GPT-4o deltas are small negative.
 - **Extension: prose→rhyme rewriting helps where direct rhyme fails.**
   The rewrite prompt (`prompts/rewrite/rhyme_scheme.txt`) instructs the
@@ -296,8 +307,9 @@ Accuracy over all responses (n=50 per cell), strict FINAL_ANSWER policy:
 
 - OpenAI spending is ledger-guarded (`outputs/openai_ledger.jsonl`):
   conservative reservation before each request, actual usage committed
-  after; $5 preliminary cap, **$20 total cap** with an $8.00 judging
-  sub-cap; ambiguous failures stay reserved as `unresolved` until manually
+  after; $5 preliminary cap, **$20 total cap**, and a final **$12.00
+  judging sub-cap**; ambiguous failures stay reserved as `unresolved`
+  until manually
   released. A request that would exceed a cap halts the run before sending.
 - Every artifact is hash-keyed: frozen device selection, evaluator policy
   (sha256 in every eval record), rubric texts, demonstration bank — so any
@@ -311,6 +323,10 @@ Accuracy over all responses (n=50 per cell), strict FINAL_ANSWER policy:
   evaluator-development data, not independent validation.
 - Alliteration is operationalized orthographically (letters), not
   phonetically.
-- `meter` uses an older, terser prompt template than the other devices.
+- The original `meter_v1` prompt used an older, terser template than the
+  other devices. The corrected `meter` prompt is the main-analysis
+  condition; cross-version adherence comparisons also carry a judge-model
+  difference, so they are supplementary rather than causal evidence about
+  wording alone.
 - `temperature=0` for GPT-4o does not guarantee identical repeated outputs.
 - Truncated/repetitive Llama outputs are kept and reported as outcomes.

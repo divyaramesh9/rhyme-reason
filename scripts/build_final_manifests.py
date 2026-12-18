@@ -73,7 +73,7 @@ def used_ids() -> tuple[set[str], dict]:
     for p in sorted(OUTPUTS.glob("*/responses.jsonl")) + sorted(
             OUTPUTS.glob("*/failures.jsonl")):
         got = {r["example_id"] for r in common.read_jsonl(p)}
-        sources[str(p)] = len(got)
+        sources[str(p.relative_to(REPO_ROOT))] = len(got)
         ids |= got
     return ids, sources
 

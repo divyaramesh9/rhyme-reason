@@ -7,9 +7,11 @@ what produces `pass` / `fail` / `uncertain` / `not_evaluable`. The
 per-device text the judge sees lives in `judge/rubrics/<device>.txt`
 (sha256'd into every eval record).
 
-Status: **development rubric for the pilot.** Ambiguities that could not
-be settled mechanically are listed under *Open questions* rather than
-silently resolved.
+Status: **frozen final-study rubric** (evaluator v1.1.1). It began as the
+development rubric for the pilot; the ambiguities under *Open questions*
+have since been resolved by explicit decisions. `reports/` paths below
+refer to generated local artifacts that are not tracked in the public
+repository.
 
 ## Clarified alliteration status (2026-12-08)
 
@@ -133,8 +135,9 @@ counted as failures.
 ## meter — judge-decided, code as evidence
 
 - **Rule:** each reasoning line carries an iambic pentameter pattern
-  (unstressed–stressed ×5; the frozen prompt says "a iambic pentameter
-  pattern", interpreted as iambic pentameter).
+  (unstressed–stressed ×5). The original `meter_v1` prompt contained the
+  grammatical error "a iambic"; the corrected `meter` prompt says "an
+  iambic" and did not change this rubric.
 - **Code:** reports per-line syllable ranges from the lexicon and fails
   a line only when *no* listed pronunciation combination can reach 10
   syllables. Everything else is `unknown` → judge, because lexical
@@ -158,15 +161,18 @@ is a new evaluation version, never an overwrite.
 
 ## Judge configuration
 
-`configs/judge_gpt-5-mini-2025-08-07.json` (OpenAI, pinned snapshot,
-JSON-object output, no temperature — the reasoning-family API rejects
-non-default sampling params). Chosen over gpt-4o-mini deliberately:
-the judge must not share the GPT-4o family with a generating model.
-Access is **not verified** — run `check_openai_access.py` before
-judging. Judge input contains only the rule, rubric, reasoning text and
-mechanical evidence: no model identity, gold answers, correctness, or
-human labels. Question context is not sent for any device (no frozen
-rule needs question semantics).
+Primary config: `configs/judge_gpt-5-mini-2025-08-07.json` (OpenAI,
+pinned snapshot, JSON-object output, no temperature — the reasoning-family
+API rejects non-default sampling params). Chosen over gpt-4o-mini
+deliberately: the judge must not share the GPT-4o family with a
+generating model. After that snapshot was deprecated mid-evaluation,
+`configs/judge_gpt-5.4-mini-2026-03-17.json` covered unresolved records
+and the deliberate meter-version rejudge; each eval record stores the
+judge model used. Access is **not verified** — run
+`check_openai_access.py` before judging. Judge input contains only the
+rule, rubric, reasoning text and mechanical evidence: no model identity,
+gold answers, correctness, or human labels. Question context is not sent
+for any device (no frozen rule needs question semantics).
 
 ## Open questions — resolved by the user (evaluator v1.1.1)
 

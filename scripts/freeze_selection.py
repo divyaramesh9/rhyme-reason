@@ -15,9 +15,11 @@ Workflow:
        is reported loudly and refused unless --allow-empty is passed --
        the tool never loosens the criteria for you.
   3. python3 scripts/freeze_selection.py verify
-       re-hashes the prompt files and fails if any drifted since
-       freezing -- run this before final generation to prevent
-       evaluating with silently changed prompts.
+       re-hashes the prompt files and fails on undocumented drift --
+       run this before final generation to prevent evaluating with
+       silently changed prompts. A deliberate prompt correction can be
+       recorded under superseded_prompt_templates with original and
+       replacement hashes.
 
 Nothing here picks devices for you and there is no automatic
 threshold: the retained set is exactly what you recorded.
@@ -37,6 +39,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SELECTION_PATH = REPO_ROOT / "configs" / "device_selection.json"
 FROZEN_PATH = REPO_ROOT / "configs" / "device_selection.frozen.json"
 PROMPTS_DIR = REPO_ROOT / "prompts"
+
+
+def repo_path_label(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(REPO_ROOT.resolve()))
+    except ValueError:
+        return str(path)
 
 
 def load_selection(path: Path = SELECTION_PATH) -> dict:
@@ -88,7 +97,7 @@ def freeze(selection_path: Path, frozen_path: Path,
 
     frozen = {
         "frozen_at": common.utc_now(),
-        "selection_file": str(selection_path),
+        "selection_file": repo_path_label(selection_path),
         "selection_file_sha256": common.sha256_file(selection_path),
         "retained_devices": retained,
         "excluded_devices": excluded,
@@ -133,10 +142,21 @@ def verify(frozen_path: Path) -> int:
             continue
         cur = common.sha256_file(p)
         if cur != sha:
+            sup = frozen.get("superseded_prompt_templates", {}).get(name)
+            if sup:
+                orig = REPO_ROOT / sup["original_prompt_file"]
+                repl = REPO_ROOT / sup["replacement_prompt_file"]
+                if (orig.exists() and repl.exists()
+                        and common.sha256_file(orig) == sha
+                        and common.sha256_file(repl)
+                        == sup["replacement_sha256"]):
+                    continue
             problems.append(
                 f"prompt {name!r} changed since freeze "
                 f"({sha[:12]}... -> {cur[:12]}...)")
     sel_path = Path(frozen["selection_file"])
+    if not sel_path.is_absolute():
+        sel_path = REPO_ROOT / sel_path
     if sel_path.exists() and \
             common.sha256_file(sel_path) != frozen["selection_file_sha256"]:
         problems.append(

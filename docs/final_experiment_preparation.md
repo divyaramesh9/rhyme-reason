@@ -1,9 +1,10 @@
-> **Superseded planning note (2026-12-08):** this document describes an earlier broader design. The authoritative focused plan is `docs/final_execution_plan.md` and draft config `configs/final_experiment.v2.draft.json`. In particular, repeated sampling, combined constraints, and alliteration/meter rewrite/few-shot extensions are excluded; the output cap is fixed at 1,024 tokens.
+> **Superseded pre-execution planning note:** this document describes an earlier broader design and repository state before the final runs. It is retained for provenance only. The authoritative public summary is `docs/methods_and_experiments.md`; `docs/final_execution_plan.md` records the focused runbook and post-execution deviations. In particular, repeated sampling, combined constraints, and alliteration/meter rewrite/few-shot extensions are excluded; the output cap is fixed at 1,024 tokens.
 
 # Final experiment preparation — working handoff
 
-Date: 2026-12-04. Status: **prepared, not experimentally frozen**. No final
-experiment generation has been launched.
+Date: 2026-12-04. Status: **superseded pre-execution handoff**. It
+was prepared before final generation; the final experiment has since been
+executed. Read this only as historical context.
 
 ## 1. Existing pipeline, in one pass
 

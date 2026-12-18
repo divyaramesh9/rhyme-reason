@@ -1,0 +1,34 @@
+Third-party data, model, and API notices
+
+Repository code is licensed under the MIT License (see LICENSE). The notices
+below apply to third-party materials used by the study. No model weights are
+distributed by this repository.
+
+GSM8K
+-----
+Source: https://github.com/openai/grade-school-math
+Pinned commit: 3101c7d5072418e28b9008a6636bde82a006892c
+License: MIT
+Use: train/test manifests and standardized local data files are produced by
+scripts/prepare_data.py. Raw downloaded data is not tracked here.
+
+LogiQA v2 / LogiQA 2.0
+----------------------
+Source: https://github.com/csitfun/LogiQA2.0
+Pinned commit: 955e1d3df6c59d9bfb44d9913da1e1a27ec14e18
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(CC BY-NC-SA 4.0)
+Use: train/validation/test manifests and standardized local data files are
+produced by scripts/prepare_data.py. Raw downloaded data is not tracked here.
+The tracked demonstration bank includes two validation examples needed to
+reconstruct the study's few-shot prompts. Any reuse of LogiQA-derived content
+must follow CC BY-NC-SA 4.0, including non-commercial use, attribution, and
+share-alike requirements.
+
+Model weights and APIs
+----------------------
+Qwen2.5-7B-Instruct-4bit and Meta-Llama-3.1-8B-Instruct-4bit are downloaded
+from Hugging Face by the user at run time and are governed by their respective
+model licenses. GPT-4o, GPT-5-mini, and the replacement judge snapshot are
+accessed through the OpenAI API under the user's own credentials and terms of
+service. API keys are not included in this repository.

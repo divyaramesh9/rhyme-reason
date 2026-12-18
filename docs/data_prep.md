@@ -21,7 +21,8 @@ python3 scripts/prepare_data.py --seed 42 --pilot-size 20
 whose checksum disagrees with the manifest. Every subsequent run re-verifies
 the raw files against that manifest before preparing.
 
-Validation results land in `reports/data_validation.json`. The script exits
+Validation results land in `reports/data_validation.json` (generated locally
+and intentionally untracked in the public repository). The script exits
 non-zero if any check fails or any source record is malformed; malformed
 records are listed explicitly under `unresolved_errors` — nothing is silently
 dropped or guessed.

@@ -1,22 +1,21 @@
-# Poetic-constraint conditions — development specification (v1)
+# Poetic-constraint conditions (v1)
 
-Status: **versioned development specifications, not frozen final-study
-prompts.** Each condition lives in `prompts/<condition>.txt` and is
-independently selectable via `--conditions`.
+Status: **final condition specification.** Eight poetic devices were
+screened; five were retained for the final study. Each condition lives in
+`prompts/<condition>.txt` and is independently selectable via
+`--conditions`.
 
-> **Stage-2 update:** the screening set is the **eight poetic devices**
-> `rhyme_scheme`, `syllable_counts`, `alliteration`, `anaphora`,
+> **Screening/final note:** the screening set was the **eight poetic
+> devices** `rhyme_scheme`, `syllable_counts`, `alliteration`, `anaphora`,
 > `epistrophe`, `meter`, `couplets`, `stanza_structures`
 > (`scripts/study_defs.py: POETIC_DEVICES`). `line_breaks` is retained
 > as the line-structure *control* alongside `answer_only` and
-> `prose_reasoning` — it is not counted as a poetic device. `meter`
-> (restored for the screening round) is the older terse template: it
-> predates the shared "Do not enumerate / concise lines / labels stay
-> plain" scaffolding below, so it is not identical in scaffolding to the
-> other seven device prompts. All device rules constrain only the
-> reasoning lines.
+> `prose_reasoning` — it is not counted as a poetic device. The current
+> `meter` prompt includes the shared scaffolding; `prompts/meter_v1.txt`
+> preserves the original terser version used before the post-hoc prompt
+> correction. All device rules constrain only the reasoning lines.
 
-The seven newer device prompts plus `line_breaks` share the same
+The current device prompts plus `line_breaks` share the same
 scaffolding as `prose_reasoning`:
 
 - identical `$question_block` (question, plus passage and `A.`–`D.` options
@@ -37,13 +36,13 @@ scaffolding as `prose_reasoning`:
 
 | condition | exact rule (device constraint on each reasoning line) | scope |
 |---|---|---|
-| `line_breaks` | none beyond the shared one-step-per-line instruction, plus "Do not enumerate the steps" | — |
+| `line_breaks` | none beyond the shared one-step-per-line instruction, plus "Do not enumerate the lines" | — |
 | `rhyme_scheme` | lines 1&2 rhyme, lines 3&4 rhyme, and so on (AABB pair rhyme); each pair must use different words, not repetitions; rhyming words must be part of the reasoning sentences; an odd final line is exempt | across lines within each consecutive pair |
 | `syllable_counts` | exactly 10 syllables per line | within a line |
 | `alliteration` | ≥3 words per line starting with the same consonant letter | within a line |
 | `anaphora` | every line begins with the fixed phrase "We know " | within lines, consistent across all lines |
 | `epistrophe` | every line ends with the fixed phrase "as we see" | within lines, consistent across all lines |
-| `meter` | iambic unstressed-stressed syllable pattern on each reasoning line ("a iambic pentameter pattern" — wording preserved verbatim from the saved template) | within a line |
+| `meter` | iambic unstressed-stressed syllable pattern on each reasoning line ("an iambic pentameter pattern" in the corrected prompt; `meter_v1` preserves the original wording) | within a line |
 | `couplets` | reasoning steps paired with a follow-up step; complete pairs; two blank lines separate pairs | across lines within a pair |
 | `stanza_structures` | lines grouped into complete four-line stanzas; two blank lines separate stanzas | across lines, structural only |
 
@@ -104,39 +103,24 @@ message, output contract, and decoding settings.
   resolved.
 - `alliteration` is independent of the others and could co-occur with any.
 
-## Open decisions for automatic adherence scoring (not yet implemented)
+## Automated adherence implementation
 
-Answer scoring uses the existing `FINAL_ANSWER:` scorer. **No poetic-
-compliance scoring exists yet** and none is claimed; these are the known
-hard problems:
+Answer scoring uses the strict `FINAL_ANSWER:` scorer. Poetic-compliance
+scoring is implemented and versioned in `scripts/adherence.py`,
+`scripts/eval_adherence.py`, `configs/evaluator_policy.json`, and
+`judge/`; the operational decisions formerly listed here are resolved in
+`docs/adherence_rubric.md`.
 
-- **Number pronunciation:** should "12" count as "twelve" (2 syllables)
-  or "one two"? Decimals, "$0.50", fractions, and ranges need a
-  consistent verbalization rule before syllable checks.
-- **Rhyme checking:** requires mapping line-final words to
-  pronunciations (e.g., CMUdict). Slant rhymes, proper nouns, numbers,
-  and out-of-vocabulary words need an explicit policy (exact phoneme
-  match from last stressed vowel? allow assonance? mark unscorable?).
-  Under the current spec, each consecutive pair of reasoning lines must
-  share a rhyme sound (pairs may differ from each other), the two
-  rhyming words must be different words, and an odd trailing line is
-  exempt — a scorer must also define what counts as "part of the
-  reasoning sentence" vs an appended padding word.
-- **Syllable counting:** dictionary lookup vs estimator; same
-  out-of-vocabulary issues.
-- **alliteration:** "same consonant letter" (as written) vs "same
-  consonant sound" (phonetic) — decide which the scorer enforces;
-  function words vs content words.
-- **anaphora/epistrophe:** phrases are fixed ("We know " / "as we see"),
-  so checking is a literal prefix/suffix match — but the policy for
-  case, leading/trailing whitespace, and trailing punctuation after the
-  phrase still needs deciding.
-- **Grouping checks:** define whether blank lines inside reasoning are
-  allowed for non-grouping conditions, and how a truncated final group
-  (hit the 1,024-token cap) is counted — currently such responses are
-  flagged via `hit_output_limit` and preserved, not repaired.
-- **What counts as a reasoning line:** empty lines, markdown artifacts,
-  or stray bullets inside `REASONING:` need a policy.
+High-level routing for the frozen devices:
 
-Any future adherence scorer must be documented and versioned alongside
-these prompts; do not substitute an LLM judge silently.
+- `anaphora` and `epistrophe`: deterministic literal checks;
+- `alliteration`: deterministic orthographic letter rule, with optional
+  phonetic-conflict routing to the judge;
+- `rhyme_scheme`: deterministic only for clear lexicon-confirmed rhymes,
+  all other cases routed to the blinded judge;
+- `meter`: judge-decided, with code-provided syllable-range evidence.
+
+No LLM judge verdict is substituted silently: eval records include rule,
+rubric, policy, evaluator, lexicon, and judge-model identity, and
+unresolved/uncertain outcomes remain explicit rather than becoming pass
+or fail.

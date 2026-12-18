@@ -2,24 +2,36 @@
 # Reproduce with: python3 scripts/prepare_data.py --download
 data/raw/
 data/processed/
+
+# Generated analysis products are not tracked for the public docs/code-only
+# release. Regenerate them from local run artifacts.
 reports/
+appendices/
 
-# Keep small reproducibility manifests tracked:
-#   data/manifests/sources.json        (pinned URLs + sha256 of raw files)
-#   data/manifests/pilot.json          (pilot example IDs)
-#   data/manifests/pilot_disjoint.json (test-disjoint pilot example IDs)
+# Small reproducibility manifests under data/manifests/ are tracked.
+# They contain IDs, hashes, and the validated demonstration bank rather than
+# full dataset dumps.
 
-# Generation outputs, model-run artifacts, review packs, and the
-# spending ledger are not tracked.
+# Generation outputs, model-run artifacts, review packs, and the spending
+# ledger are not tracked.
 outputs/
 exports/
 reviews/
-appendices/
 
+# Local secrets and environment-specific files.
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Python caches and virtual environments.
 __pycache__/
 *.pyc
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .venv/
 .venv-*/
 venv/
-.DS_Store

@@ -95,7 +95,7 @@ def build(args):
       "freeze_dependencies":{
         "satisfied":[
           "explicit alliteration evaluator/prompt decision (letter-primary retained)",
-          "explicit budget sub-cap approval ($8 judging within $20 total)"],
+          "explicit budget sub-cap approval recorded in configs/budget.json"],
         "pending":[
           "validated manually reviewed demonstration bank",
           "bounded smoke checkpoint inspected",
@@ -110,7 +110,7 @@ def main():
     ap.add_argument("--demo-bank",default=None)
     ap.add_argument("--alliteration-policy",choices=["current_letter_primary","proposed_phonetic"],default="current_letter_primary")
     ap.add_argument("--alliteration-prompt-decision",choices=["keep_letter_wording","sound_wording_revision"],default="keep_letter_wording")
-    ap.add_argument("--judging-subcap",type=float,default=8.0)
+    ap.add_argument("--judging-subcap",type=float,default=12.0)
     ap.add_argument("--freeze",action="store_true")
     ap.add_argument("--out",type=Path)
     a=ap.parse_args()

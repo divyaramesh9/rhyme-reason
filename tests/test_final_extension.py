@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import eval_preservation as ep
+import freeze_selection as fs
 import prompt_lib
 import run_generation as rg
 
@@ -123,3 +124,29 @@ def test_preservation_messages_contain_no_gold_or_model_identity():
     assert "qwen" not in blob and "llama" not in blob and "gpt-4o" not in blob
     assert PROSE_RAW in msgs[1]["content"]
     assert RHYME_RAW in msgs[1]["content"]
+
+
+def test_public_metadata_uses_repo_relative_paths():
+    index = json.loads(
+        (REPO_ROOT / "data/manifests/final_manifest_index.json").read_text())
+    for source in index["exclusion_sources"]:
+        assert not Path(source).is_absolute()
+        assert "/Users/" not in source
+
+    frozen = json.loads(
+        (REPO_ROOT / "configs/device_selection.frozen.json").read_text())
+    assert frozen["selection_file"] == "configs/device_selection.json"
+    assert not Path(frozen["selection_file"]).is_absolute()
+
+
+def test_meter_prompt_versions_document_correction():
+    current = (REPO_ROOT / "prompts/meter.txt").read_text()
+    original = (REPO_ROOT / "prompts/meter_v1.txt").read_text()
+    assert "an iambic pentameter" in current
+    assert "Do not enumerate the lines." in current
+    assert "a iambic pentameter" in original
+    assert "Do not enumerate the lines." not in original
+
+
+def test_frozen_selection_verify_accepts_documented_meter_supersession():
+    assert fs.verify(REPO_ROOT / "configs/device_selection.frozen.json") == 0

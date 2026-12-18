@@ -1,6 +1,6 @@
 {
   "frozen_at": "2026-11-16T23:46:09.253028+00:00",
-  "selection_file": "/Users/divyaramesh/Desktop/Fall 2026/6975/project/configs/device_selection.json",
+  "selection_file": "configs/device_selection.json",
   "selection_file_sha256": "6bd7041cb38313f913fd83341ca16c5d93c7417849c20a083784c08474c16aa7",
   "retained_devices": [
     "rhyme_scheme",
@@ -43,5 +43,14 @@
   "source_review_files": [],
   "unresolved_judgments": "",
   "limitations": "",
-  "note": "Common retained device set used for ALL models in the final comparison; per-model differences are documented descriptively, not substituted."
+  "note": "Common retained device set used for ALL models in the final comparison; per-model differences are documented descriptively, not substituted.",
+  "superseded_prompt_templates": {
+    "meter": {
+      "original_prompt_file": "prompts/meter_v1.txt",
+      "original_sha256": "a04f066927821a282cb37de3ae65efa13fc7984a8e4453aaa5d2bbf5dbd4c722",
+      "replacement_prompt_file": "prompts/meter.txt",
+      "replacement_sha256": "aba32a4cde482af64061cd4f3730d70f6ef8e35e5c1798a9d1b6740866394b81",
+      "note": "Original meter prompt retained as meter_v1; corrected prompt superseded it for the post-hoc meter re-run."
+    }
+  }
 }

@@ -1,11 +1,15 @@
 # Two-stage study design (methodology notes)
 
+**Status:** historical methodology for the screening → freeze → held-out
+study. The final project later added a corrected-meter re-run, a post-hoc
+prose→rhyme rewrite phase, and a matched two-shot extension; the current
+end-to-end summary is `docs/methods_and_experiments.md`.
+
 Stage 1 screens which poetic constraints three models can visibly
 follow; stage 2 freezes a retained device set and compares answer
-accuracy against controls on held-out questions. All generation is
-zero-shot: no demonstrations, no rewriting, no output repair, no LLM
-judges. Every response is kept — correct, incorrect, noncompliant,
-or truncated.
+accuracy against controls on held-out questions. Main-study generation is
+zero-shot: no demonstrations, no rewriting, and no output repair. Every
+response is kept — correct, incorrect, noncompliant, or truncated.
 
 ## Stage 1 — poetic screening (96 responses + optional 36 controls)
 
@@ -59,7 +63,7 @@ or truncated.
   provider-required serialization differs (local chat template vs API
   messages).
 
-## Manual adherence review
+## Screening adherence review
 
 - `scripts/prepare_review.py` writes per-response readable review files
   (question + verbatim device instructions + unaltered raw response +
@@ -69,8 +73,12 @@ or truncated.
 - `scripts/import_review.py` validates IDs/labels and summarizes
   model × dataset × device, reporting unanswered and
   uncertain/not_evaluable explicitly.
-- **No automatic poetic grader is implemented and no LLM judge is
-  used.** Adherence is never inferred from answer correctness.
+- At screening time, adherence was manual; correctness/gold answers were
+  never shown and adherence was never inferred from answer correctness.
+  The later final-study evaluator (`scripts/adherence.py` +
+  `scripts/eval_adherence.py`) combines deterministic checks with a
+  blinded LLM judge under `docs/adherence_rubric.md`; it is documented
+  separately from this original two-stage design.
 
 ## Device selection and freezing
 
@@ -88,28 +96,30 @@ or truncated.
 
 ## Stage 2 — held-out evaluation
 
-- `scripts/build_eval_manifest.py --size-per-dataset N` builds a test-
-  split manifest that is **content-disjoint** from the dev pools
-  (GSM8K question text; LogiQA passage + question + ordered options) —
-  not just ID-disjoint, because LogiQA duplicates span official splits.
-  Sample size is deliberately not defaulted: choose it, then preview
-  cost with `estimate_cost.py` before generating.
+- The generic `scripts/build_eval_manifest.py --size-per-dataset N`
+  builds a test-split manifest that is **content-disjoint** from the dev
+  pools (GSM8K question text; LogiQA passage + question + ordered
+  options) — not just ID-disjoint, because LogiQA duplicates span
+  official splits. The final run used the dedicated
+  `scripts/build_final_manifests.py` outputs listed in
+  `data/manifests/final_manifest_index.json`.
 - Final conditions: `answer_only`, `prose_reasoning`, `line_breaks`,
-  plus your frozen devices — identical questions across all models.
-- `scripts/score_answers.py` per run, then `scripts/compare_accuracy.py`
-  for accuracy by model/dataset and deltas vs each control. Primary
-  accuracy uses **all** responses, including noncompliant ones. Final
-  adherence/joint success is reported only where manual labels for
-  *those* outputs exist — preliminary labels never transfer.
+  plus the five frozen devices — identical questions across all models.
+- `scripts/score_answers.py` per run; `scripts/analyze_final.py` and
+  `scripts/final_report.py` produce the final analysis. Primary accuracy
+  uses **all** response cells, including noncompliant ones. Final
+  adherence/joint success uses the versioned automated evaluator and
+  blinded judge, with unresolved/uncertain outcomes kept explicit —
+  preliminary manual labels never transfer.
 - Keep screening and evaluation in separate manifests and output dirs;
   incomplete runs are reported, never presented as complete.
 
 ## OpenAI budget safeguards (`configs/budget.json`)
 
 - Caps: **$5 preliminary bucket** (screening + controls stages
-  combined), **$20 total** tracked; ~$5 of the ~$25 credit stays
-  outside planned caps as buffer. Caps are limits, never raised
-  automatically.
+  combined), **$20 total** tracked, and a final **$12 judging bucket**.
+  The remaining credit stays outside planned caps as buffer. Caps are
+  limits, never raised automatically.
 - `outputs/openai_ledger.jsonl` (append-only, persists across runs):
   conservative reservation before each request (estimated input +
   full 1,024-token output at full price — no caching/batch discounts),
