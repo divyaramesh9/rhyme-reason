@@ -35,12 +35,20 @@ BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 20261208
 
 
-def parse_run_spec(text: str) -> tuple[str, Path]:
+def parse_run_spec(text: str) -> tuple[str, Path, dict]:
+    """`label=path` optionally followed by `|old=new,...` condition renames
+    applied to that run's rows after loading (e.g. `meter=meter_v1`)."""
+    renames = {}
+    if "|" in text:
+        text, spec = text.split("|", 1)
+        for item in spec.split(","):
+            old, new = item.split("=", 1)
+            renames[old] = new
     if "=" in text:
         label, path = text.split("=", 1)
-        return label, Path(path)
+        return label, Path(path), renames
     path = Path(text)
-    return path.name, path
+    return path.name, path, renames
 
 
 def short_model(model: dict | None, fallback: str) -> str:
@@ -545,8 +553,11 @@ def build_report(zero_specs, rewrite_specs, twoshot_specs) -> dict:
     all_rows, metas = [], []
     for phase, specs in (("zero", zero_specs), ("rewrite", rewrite_specs),
                          ("two_shot", twoshot_specs)):
-        for label, path in specs:
+        for label, path, renames in specs:
             rows, meta = load_run(label, path, phase)
+            for r in rows:
+                if r["condition"] in renames:
+                    r["condition"] = renames[r["condition"]]
             all_rows.extend(rows)
             metas.append(meta)
     zero_rows = [r for r in all_rows if r["phase"] == "zero"]

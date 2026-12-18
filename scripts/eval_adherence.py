@@ -252,7 +252,7 @@ def _judge_plan(args):
             det = heur.get(rid)
             if det is None:
                 continue
-            if rid in judged:
+            if rid in judged and not getattr(args, "rejudge", False):
                 continue
             if not det.get("needs_judge"):
                 continue
@@ -492,6 +492,11 @@ def main() -> int:
     jp.add_argument("--judge-dir", type=Path, default=jc.JUDGE_DIR)
     jp.add_argument("--max-input-tokens-est", type=int,
                     default=jc.DEFAULT_MAX_INPUT_TOKENS_EST)
+    jp.add_argument("--rejudge", action="store_true",
+                    help="include responses that already have a resolved "
+                         "judge verdict (appends a second verdict under "
+                         "the configured judge; the later record wins in "
+                         "downstream analysis)")
     jp.set_defaults(fn=cmd_judge_preview)
 
     jr = sub.add_parser("judge-run",
@@ -509,6 +514,11 @@ def main() -> int:
     jr.add_argument("--ledger", type=Path, default=None)
     jr.add_argument("--max-input-tokens-est", type=int,
                     default=jc.DEFAULT_MAX_INPUT_TOKENS_EST)
+    jr.add_argument("--rejudge", action="store_true",
+                    help="include responses that already have a resolved "
+                         "judge verdict (appends a second verdict under "
+                         "the configured judge; the later record wins in "
+                         "downstream analysis)")
     jr.set_defaults(fn=cmd_judge_run)
 
     args = ap.parse_args()

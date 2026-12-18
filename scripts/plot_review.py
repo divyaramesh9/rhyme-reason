@@ -24,7 +24,8 @@ from pathlib import Path
 
 import study_defs
 
-MODEL_COLORS = ["#1f78b4", "#33a02c", "#6a3d9a", "#b15928"]
+# Set2 qualitative colormap colors (matplotlib "Set2")
+MODEL_COLORS = ["#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3"]
 LABEL_ORDER = ["pass", "fail", "uncertain", "not_evaluable", "unlabeled"]
 LABEL_STYLE = {
     "pass":          {"alpha": 1.0,  "hatch": None},
